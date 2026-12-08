@@ -1,0 +1,1556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Privacy Gateway</title>
+<style>
+  :root { --mag:#d6246e; --ink:#1b2030; --gray:#667085; --border:#e2e5ee; --bg:#f3f4f8; --green:#1f9d55; --blue:#2457c5; --blue-dark:#1c449e; --red:#b3261e; --shadow:0 1px 3px rgba(20,30,60,.07); }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.6 Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; color:var(--ink); background:var(--bg); -webkit-font-smoothing:antialiased; }
+  header { background:var(--ink); color:#fff; padding:16px 32px; display:flex; align-items:center; gap:20px; flex-wrap:wrap; }
+  header h1 { font-size:20px; margin:0; font-weight:700; letter-spacing:-.01em; }
+  header .status { margin-left:auto; display:flex; align-items:center; gap:14px; flex-wrap:wrap; }
+  .pill { padding:5px 14px; border-radius:20px; font-size:13px; font-weight:700; letter-spacing:.03em; }
+  .on { background:var(--green); } .off { background:#7b8194; }
+  .switch { position:relative; width:56px; height:30px; flex:none; }
+  .switch input { display:none; }
+  .switch span { position:absolute; inset:0; background:#5b6275; border-radius:30px; cursor:pointer; transition:.2s; }
+  .switch span:before { content:""; position:absolute; width:24px; height:24px; left:3px; top:3px; background:#fff; border-radius:50%; transition:.2s; box-shadow:0 1px 3px rgba(0,0,0,.3); }
+  .switch input:checked + span { background:var(--green); }
+  .switch input:checked + span:before { transform:translateX(26px); }
+  /* tabs: only one visible at a time */
+  nav.tabs { position:sticky; top:0; z-index:20; background:#fff; border-bottom:1px solid var(--border); box-shadow:var(--shadow); }
+  nav.tabs .inner { max-width:1640px; margin:0 auto; padding:0 32px; display:flex; gap:2px; overflow-x:auto; }
+  nav.tabs button { background:none; color:var(--gray); border:0; border-bottom:3px solid transparent; border-radius:0; box-shadow:none; padding:15px 18px 12px; font-size:15px; white-space:nowrap; }
+  nav.tabs button:hover { background:#f5f6fa; color:var(--ink); box-shadow:none; border-color:transparent; }
+  nav.tabs button.sel { color:var(--ink); border-bottom-color:var(--mag); }
+  nav.tabs button:active { transform:none; }
+  nav.tabs .count { display:inline-block; min-width:20px; margin-left:7px; padding:0 6px; border-radius:10px; background:var(--mag); color:#fff; font-size:12px; line-height:20px; text-align:center; }
+  nav.tabs .count:empty { display:none; }
+  .tab { padding:28px 32px 48px; max-width:1640px; margin:0 auto; }
+  .tab[hidden] { display:none; }
+  .tab .intro { margin:-6px 0 20px; color:var(--gray); max-width:900px; }
+  .tab.narrow { max-width:1100px; }
+  .tab .two { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:28px; align-items:start; }
+  @media (max-width:1000px) { .tab .two { grid-template-columns:1fr; } }
+  #live { margin-bottom:28px !important; }
+  .card { background:#fff; border:1px solid var(--border); border-radius:14px; padding:26px 28px; margin-bottom:28px; box-shadow:var(--shadow); }
+  .card h2 { font-size:18px; font-weight:700; margin:0 0 14px; color:var(--ink); letter-spacing:-.01em; }
+  .card h2 .note { font-size:13px; font-weight:400; margin-left:8px; }
+  .card h2.divided { margin-top:22px; padding-top:20px; border-top:1px solid var(--border); }
+  .card h3 { font-size:15px; margin:18px 0 6px; }
+  label.ent { display:flex; align-items:center; gap:10px; padding:9px 0; border-bottom:1px solid #eff0f5; cursor:pointer; line-height:1.4; }
+  label.ent small { color:var(--gray); margin-left:auto; font-size:12px; text-align:right; }
+  input[type=checkbox], input[type=radio] { width:17px; height:17px; margin:0; accent-color:var(--blue); flex:none; cursor:pointer; }
+  input[type=range] { accent-color:var(--blue); cursor:pointer; }
+  code, .seg { font-family:ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size:12.5px; }
+  textarea { width:100%; font:13.5px/1.5 ui-monospace, "SF Mono", Menlo, Consolas, monospace; border:1.5px solid #d3d7e3; border-radius:10px; padding:11px 13px; resize:vertical; background:#fcfcfe; }
+  textarea:focus, input:focus-visible { outline:3px solid rgba(36,87,197,.25); border-color:var(--blue); }
+  /* buttons: primary (solid blue), secondary (outline), danger (soft red) */
+  button { font:inherit; font-size:14px; font-weight:600; background:var(--blue); color:#fff; border:1.5px solid var(--blue); border-radius:9px; padding:9px 18px; cursor:pointer; box-shadow:0 1px 2px rgba(20,30,60,.2); transition:background .15s, border-color .15s, box-shadow .15s, transform .05s; }
+  button:hover { background:var(--blue-dark); border-color:var(--blue-dark); box-shadow:0 3px 8px rgba(36,87,197,.3); }
+  button:active { transform:translateY(1px); box-shadow:none; }
+  button:focus-visible { outline:3px solid rgba(36,87,197,.35); outline-offset:2px; }
+  button:disabled { opacity:.45; cursor:not-allowed; box-shadow:none; transform:none; }
+  button.sec { background:#fff; color:var(--ink); border-color:#c0c6d6; }
+  button.sec:hover { background:#eef1f8; border-color:#8e98b3; box-shadow:0 2px 6px rgba(20,30,60,.12); }
+  button.danger { background:#fdecea; color:var(--red); border-color:#eeaaa4; box-shadow:none; }
+  button.danger:hover { background:#fad7d3; border-color:#dc8077; box-shadow:none; }
+  header button.danger { background:transparent; color:#ffb9b3; border-color:#e2827a; }
+  header button.danger:hover { background:rgba(255,120,110,.18); }
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  .box { border:1px solid var(--border); border-radius:10px; padding:12px 14px; background:#fafbfd; }
+  .box b { display:block; font-size:13px; color:var(--gray); margin-bottom:4px; }
+  .box pre { margin:0; white-space:pre-wrap; word-break:break-word; max-height:260px; overflow:auto; font:13px/1.55 ui-monospace, "SF Mono", Menlo, monospace; }
+  mark { background:#fde2ee; color:#a8124f; padding:1px 5px; border-radius:4px; font-weight:600; }
+  table { width:100%; border-collapse:collapse; font-size:14px; }
+  th, td { text-align:left; padding:10px 12px; border-bottom:1px solid #eff0f5; }
+  th { color:var(--gray); font-weight:600; font-size:12.5px; background:#fafbfd; }
+  .tag { display:inline-block; background:#eceef4; border-radius:6px; padding:1px 8px; margin:1px 4px 1px 0; font-size:12px; }
+  .outcome-masked { color:var(--mag); font-weight:600; } .outcome-other { color:var(--gray); }
+  .row { display:flex; gap:12px; align-items:center; margin-top:14px; flex-wrap:wrap; }
+  .note { color:var(--gray); font-size:13.5px; line-height:1.5; }
+  p.note { margin:6px 0 0; }
+  hr.sep { border:0; border-top:1px solid var(--border); margin:20px 0; }
+  /* settings: engine tiles, folds */
+  .opt { border:1.5px solid var(--border); border-radius:11px; padding:12px 16px; margin:10px 0; background:#fff; }
+  .opt:has(input:checked) { border-color:var(--blue); background:#f3f6fd; }
+  .opt label.ent { border:0; padding:0; font-weight:600; }
+  .opt .note { margin:3px 0 0 27px; }
+  .opt label.ent { flex-wrap:wrap; }
+  .opt label.ent small { width:100%; margin:0 0 0 27px; text-align:left; font-weight:400; }
+  details.fold > summary, details.card > summary { font-size:15px; font-weight:600; color:var(--ink); padding:6px 0; }
+  details.card { padding:0; }
+  details.card > summary { padding:20px 28px; font-size:18px; font-weight:700; border-radius:14px; }
+  details.card > summary:hover { background:#f7f8fc; }
+  details.card > .inner { padding:0 28px 26px; }
+  details.fold { border:1.5px solid var(--border); border-radius:11px; padding:4px 16px; margin-top:18px; background:#fafbfd; }
+  details.fold[open] { padding-bottom:14px; }
+  .savebar { position:sticky; bottom:14px; z-index:5; background:#fff; border:1px solid var(--border); border-radius:14px; padding:14px 20px; box-shadow:0 6px 22px rgba(20,30,60,.16); display:flex; align-items:center; gap:14px; }
+  .savebar .row { margin:0; }
+  /* last exchange */
+  .bar { display:flex; gap:16px 22px; align-items:center; flex-wrap:wrap; margin:0 0 14px; }
+  .seg-btn { display:inline-flex; background:#e8ebf3; border-radius:11px; padding:3px; gap:2px; }
+  .seg-btn button { background:transparent; color:#4a5268; border:0; border-radius:8px; padding:6px 15px; font-weight:600; box-shadow:none; }
+  .seg-btn button:hover { background:rgba(255,255,255,.65); box-shadow:none; }
+  .seg-btn button.sel { background:#fff; color:var(--blue); box-shadow:0 1px 4px rgba(20,30,60,.25); }
+  .bar label { display:inline-flex; align-items:center; gap:8px; cursor:pointer; }
+  .columns { display:grid; grid-template-columns:1fr 1fr; gap:20px; }
+  .column { border:1px solid var(--border); border-radius:12px; background:#fff; min-width:0; overflow:hidden; }
+  .column > b { display:block; font-size:14px; color:var(--ink); padding:12px 18px; border-bottom:1px solid var(--border); background:#f7f8fb; }
+  .column .body { max-height:620px; overflow:auto; resize:vertical; padding:18px 20px; }
+  .column pre.raw { margin:0; white-space:pre-wrap; word-break:break-word; font:12.5px/1.55 ui-monospace, "SF Mono", Menlo, monospace; }
+  .meta { font-size:12px; color:#8a90a2; padding:9px 18px; border-top:1px solid #eff0f5; line-height:1.5; }
+  .meta:empty { display:none; }
+  .summary-text { font-size:13px; color:var(--gray); margin-bottom:10px; }
+  .msg { margin:0 0 22px; }
+  .msg:last-child { margin-bottom:0; }
+  .role { font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:var(--gray); margin-bottom:7px; }
+  .block { margin:8px 0; }
+  .block .type { display:inline-block; font-size:12px; font-weight:600; background:#eceef4; border-radius:6px; padding:1px 9px; margin-bottom:5px; }
+  .block .text { white-space:pre-wrap; word-break:break-word; font-size:15px; line-height:1.65; }
+  .msg.assistant .block > .text { background:#f7f8fb; border:1px solid var(--border); border-radius:10px; padding:12px 16px; }
+  .block pre { margin:4px 0 0; white-space:pre-wrap; word-break:break-word; font:13px/1.55 ui-monospace, "SF Mono", Menlo, monospace; background:#f6f7fa; border:1px solid #e9ebf1; border-radius:9px; padding:11px 14px; max-height:260px; overflow:auto; resize:vertical; }
+  details { margin:6px 0; }
+  summary { cursor:pointer; color:#4a5268; font-size:14px; list-style:none; }
+  summary::-webkit-details-marker { display:none; }
+  summary::before { content:"\25B8"; display:inline-block; width:1.2em; color:var(--gray); }
+  details[open] > summary::before { content:"\25BE"; }
+  summary:hover { color:var(--ink); }
+  mark.real { background:#dcf3e4; color:#126134; }
+  .empty { color:var(--gray); font-style:italic; }
+  .steps { max-height:240px; overflow:auto; border:1px solid var(--border); border-radius:11px; margin-bottom:22px; }
+  .steps table td { cursor:pointer; }
+  .steps tr:hover td { background:#f6f8fd; }
+  .steps tr.sel td { background:#fde8f1; }
+  .steps tr.new td { border-top:2px solid #c6cbda; }
+  .arrow { color:var(--gray); }
+  /* side marks, like the VS Code scrollbar */
+  .scroll { display:flex; }
+  .scroll .body { flex:1; min-width:0; }
+  .marks { position:relative; width:10px; flex:none; background:#f4f5f9; border-left:1px solid var(--border); }
+  .tick { position:absolute; left:1px; right:1px; height:4px; background:var(--mag); border-radius:1px; cursor:pointer; }
+  .tick.real { background:#2f9e5b; }
+  mark.flash { outline:2px solid var(--ink); }
+  /* recognisable blocks */
+  .user-request { background:#eef3fd; border:1px solid #cfdcf5; border-radius:11px; padding:14px 18px; margin:8px 0; }
+  .user-request .label { font-size:12px; font-weight:700; color:#2f5ea8; text-transform:uppercase; letter-spacing:.05em; margin-bottom:5px; }
+  details.context { background:#f6f7fa; border:1px dashed #d0d4e0; border-radius:9px; padding:6px 12px; margin:6px 0; }
+  details.context > summary { font-size:13.5px; }
+  details.context > .text { font-size:13px; color:#555; max-height:400px; overflow:auto; margin:8px 0 4px; }
+  .chip { display:inline-block; background:#e6e8f0; color:#333; border-radius:10px; padding:0 9px; font-size:12px; margin-right:4px; }
+  .chip-mask { display:inline-block; background:#fde2ee; color:#a8124f; border-radius:10px; padding:0 9px; font-size:12px; font-weight:600; }
+  .type.tool { background:#fff1d6; color:#8a5a00; }
+  /* "what changed" summary */
+  .changes { display:flex; flex-wrap:wrap; gap:10px; }
+  .change { display:inline-flex; align-items:center; gap:10px; background:#fff; border:1px solid #ecbdd2; border-radius:999px; padding:6px 16px; font-size:14.5px; }
+  .change .v { color:#126134; font-weight:600; }
+  .change .ph { color:#a8124f; font-weight:700; font-family:ui-monospace, "SF Mono", Menlo, monospace; font-size:13px; }
+  .change i { font-style:normal; color:var(--gray); }
+  .change small { color:var(--gray); }
+  /* a single collapsible row for all of the Claude Code surroundings */
+  .section { font-size:11.5px; font-weight:700; text-transform:uppercase; letter-spacing:.04em; color:var(--gray); margin:18px 0 8px; } .section:first-child { margin-top:0; }
+  details.ctx-all { margin:20px 0 0; border:1px solid var(--border); border-radius:12px; background:#fafbfd; }
+  details.ctx-all > summary { padding:15px 20px; font-size:15px; font-weight:600; }
+  details.ctx-all > summary:hover { background:#f2f4fa; border-radius:12px; }
+  details.ctx-all > .inner { padding:4px 20px 20px; }
+  .ctx-grid { display:grid; grid-template-columns:1fr 1fr; gap:20px; }
+  .ctx-grid > div { min-width:0; }
+  .ctx-grid h5 { margin:6px 0 8px; font-size:13px; color:var(--gray); }
+  details.small { margin:8px 0; padding:2px 0; }
+  details.small > .text { font-size:13px; color:#555; margin:6px 0 6px 20px; }
+  /* conversations: Finder-style columns (sessions | questions | steps), then stacked detail */
+  .conv-head select { font:inherit; font-size:13px; padding:3px 8px; border:1px solid var(--border); border-radius:7px; background:#fff; max-width:260px; }
+  .finder { display:grid; grid-template-columns:22% 48% 30%; border:1px solid var(--border); border-radius:11px; background:#fff; margin:10px 0 0; overflow:hidden; font-size:13px; }
+  .finder .col { min-width:0; border-left:1px solid var(--border); }
+  .finder .col:first-child { border-left:0; }
+  .finder .col h4 { margin:0; padding:5px 10px; font-size:11px; font-weight:600; color:var(--gray); background:#fafbfd; border-bottom:1px solid var(--border); text-transform:none; letter-spacing:0; }
+  .finder .list { height:200px; overflow:auto; }
+  .finder .item { display:flex; align-items:center; gap:8px; height:30px; padding:0 10px; cursor:pointer; border-left:3px solid transparent; min-width:0; box-sizing:border-box; }
+  .finder .item:hover { background:#f6f6f8; }
+  .finder .item.sel { background:#fde8f1; border-left-color:var(--mag); }
+  .finder .item .t { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .finder .item small { color:var(--gray); flex:none; font-size:11px; }
+  .finder .item .n { color:var(--gray); flex:none; min-width:12px; font-size:11px; }
+  .finder .empty { padding:10px; font-size:13px; }
+  @media (max-width:800px) { .finder { grid-template-columns:1fr; } .finder .col { border-left:0; border-top:1px solid var(--border); } .finder .col:first-child { border-top:0; } }
+  .conv-head { display:flex; align-items:center; gap:16px; flex-wrap:wrap; margin:12px 0 0; }
+  .badge { display:inline-block; border-radius:10px; padding:1px 10px; font-size:12px; font-weight:600; white-space:nowrap; }
+  .badge.running { background:var(--mag); color:#fff; animation:pulse 1.4s infinite; }
+  .badge.done { background:#dff3e6; color:#17703b; }
+  .badge.error { background:#fbdcdc; color:#b3261e; }
+  .badge.new { background:#fff1d6; color:#8a5a00; }
+  @keyframes pulse { 50% { opacity:.55; } }
+  .detail { min-width:0; }
+  .detail > .recap { margin:16px 0 20px; }
+  .notice { background:#fff8e6; border:1px solid #f0dca6; border-radius:10px; padding:11px 15px; font-size:14px; margin:10px 0; }
+  /* live feed */
+  .feed { max-height:320px; overflow:auto; border:1px solid var(--border); border-radius:11px; }
+  .feed tr { cursor:pointer; }
+  .feed tr:hover td { background:#f6f8fd; }
+  .feed tr.new td { animation:highlight 2.2s ease-out; }
+  @keyframes highlight { 0% { background:#ffd6e8; } 100% { background:transparent; } }
+  .dot { display:inline-block; width:9px; height:9px; border-radius:50%; background:var(--green); margin-right:8px; animation:pulse 1.4s infinite; vertical-align:middle; }
+  /* statistics */
+  .tiles { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin:16px 0 24px; }
+  .tile { border:1px solid var(--border); border-radius:12px; padding:16px 18px; background:#fafbfd; }
+  .tile b { display:block; font-size:30px; line-height:1.2; }
+  .tile span { color:var(--gray); font-size:13.5px; }
+  .stat2 { display:grid; grid-template-columns:1fr 1fr; gap:28px; }
+  .stat2 h2, .card h2.small { font-size:15px; }
+  .bars .r { display:grid; grid-template-columns:140px 1fr 40px; gap:10px; align-items:center; margin:6px 0; font-size:13.5px; }
+  .bars .b { background:#eff0f5; border-radius:5px; height:14px; }
+  .bars .b i { display:block; height:100%; background:var(--mag); border-radius:5px; }
+  .days { display:flex; align-items:flex-end; gap:4px; height:140px; border-bottom:1px solid var(--border); padding-top:6px; }
+  .days .g { flex:1; min-width:0; display:flex; align-items:flex-end; justify-content:center; gap:2px; height:100%; }
+  .days .g i { display:block; width:42%; max-width:16px; min-height:1px; border-radius:3px 3px 0 0; }
+  .days .g i.t { background:var(--ink); } .days .g i.e { background:var(--mag); }
+  .axis { display:flex; gap:4px; font-size:11px; color:var(--gray); }
+  .axis span { flex:1; text-align:center; overflow:hidden; }
+  .leg i { display:inline-block; width:10px; height:10px; border-radius:2px; margin:0 4px 0 10px; vertical-align:-1px; }
+  input[type=number], input[type=date], input[type=text] { font:inherit; border:1.5px solid #d3d7e3; border-radius:8px; padding:6px 10px; background:#fff; }
+  /* connection with Claude Code */
+  .indicator { font-size:13px; font-weight:600; padding:5px 14px; border-radius:20px; background:#5b6275; }
+  .indicator.ok { background:var(--green); } .indicator.waiting { background:#b7791f; } .indicator.no { background:#b3261e; }
+  #config { position:fixed; inset:0; background:rgba(22,22,26,.78); z-index:50; display:flex; align-items:center; justify-content:center; padding:20px; }
+  #config .dialog { background:#fff; border-radius:16px; width:680px; max-width:100%; max-height:100%; overflow:auto; padding:30px 34px; }
+  #config h2 { margin:0 0 8px; font-size:22px; color:var(--ink); }
+  #config pre { background:#f4f5f9; border:1px solid var(--border); border-radius:10px; padding:12px 14px; margin:8px 0; white-space:pre-wrap; word-break:break-all; font:13px/1.55 ui-monospace, Menlo, monospace; }
+  #config .problems { background:#fff8e6; border:1px solid #f0dca6; border-radius:10px; padding:10px 14px 10px 30px; margin:14px 0; font-size:14px; }
+  #config .error { background:#fdecea; border:1px solid #e8b4b0; color:#8c1d18; border-radius:10px; padding:10px 14px; margin:14px 0; font-size:14px; }
+  .folders { margin:6px 0; } .folders .folder-row { display:flex; align-items:center; gap:10px; padding:9px 12px; border:1px solid var(--border); border-radius:10px; margin:6px 0; background:#fafbfd; flex-wrap:wrap; }
+  .folders .folder-row .name { flex:1 1 170px; min-width:0; word-break:break-all; font-size:13px; }
+  .folders .folder-row .name b { display:block; font-size:14px; word-break:normal; }
+  .folders .folder-row button { padding:6px 12px; font-size:13px; }
+  .folders .folder-row.problem { border-color:#f0dca6; background:#fffaf0; }
+  .folders .status { font-size:12px; font-weight:600; padding:2px 10px; border-radius:10px; background:#e8f3ec; color:#17703b; white-space:nowrap; }
+  .folders .status.no { background:#fff0d6; color:#8a5a00; }
+  #config .add-row { margin:6px 0 0; }
+  #config .scope { display:block; margin:4px 0; cursor:pointer; } #config .add-row input[type=text] { flex:1 1 260px; width:auto; margin:0; }
+  #config .scope { display:block; padding:7px 0; cursor:pointer; }
+  #config .scope input { margin-right:9px; vertical-align:-3px; }
+  #config input[type=text] { font:inherit; padding:9px 12px; }
+  /* live: the animated diagram (transform and opacity only) */
+  #live { margin-bottom:0; --ink2:#16161a; }
+  #live .head { display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:6px; }
+  #live .head h2 { margin:0; }
+  #live { padding:26px 30px 28px; }
+  #live .head .link-status { margin-left:auto; }
+  .schema { display:grid; grid-template-columns:auto 1fr auto 1fr auto; align-items:center; margin:1.4em 0 .8em; }
+  .node { position:relative; width:11em; text-align:center; padding:1em .7em; border:2px solid var(--border); border-radius:.9em; background:#fff; z-index:2; }
+  .node svg { width:2.2em; height:2.2em; display:block; margin:0 auto .2em; }
+  .node b { display:block; font-size:1em; line-height:1.2; }
+  .node small { color:var(--gray); font-size:.78em; }
+  .node::after { content:""; position:absolute; inset:-6px; border:2px solid var(--mag); border-radius:1.1em; opacity:0; pointer-events:none; }
+  #live[data-active="cc"] .n-cc::after, #live[data-active="gw"] .n-gw::after, #live[data-active="an"] .n-an::after { opacity:1; animation:halo 1.4s ease-out infinite; }
+  #live[data-active="gw"] .n-gw { border-color:var(--mag); }
+  #live[data-active="cc"] .n-cc, #live[data-active="an"] .n-an { border-color:#9a9aa6; }
+  .n-gw { background:#fff4f9; }
+  @keyframes halo { 0% { transform:scale(.97); opacity:.9; } 100% { transform:scale(1.07); opacity:0; } }
+  .line { position:relative; height:3.2em; }
+  /* cables: idle with a faint slow glow; while sending the current flows right, on the way back left */
+  .cable, .current { position:absolute; left:0; right:0; top:50%; height:6px; margin-top:-3px; border-radius:3px; }
+  .cable { background:linear-gradient(#d3d4df,#bdbecd); transition:background .3s; }
+  .cable::after { content:""; position:absolute; inset:-3px; border-radius:6px; background:#2fc8ff; filter:blur(6px); opacity:.05; animation:glow 5s ease-in-out infinite; }
+  @keyframes glow { 50% { opacity:.3; } }
+  .current { opacity:0; transition:opacity .25s; background:repeating-linear-gradient(90deg,rgba(47,200,255,.15) 0,#2fc8ff 14px,#eafcff 20px,#ff4fa3 30px,rgba(255,79,163,.12) 44px,rgba(47,200,255,.15) 60px); background-size:60px 100%; filter:drop-shadow(0 0 4px #2fc8ff) drop-shadow(0 0 9px rgba(214,36,110,.6)); }
+  .line[data-flow] .current { opacity:1; }
+  .line[data-flow] .cable { background:#1d2b3a; }
+  .line[data-flow="right"] .current { animation:flow-right .45s linear infinite; }
+  .line[data-flow="left"] .current { animation:flow-left .45s linear infinite; }
+  @keyframes flow-right { to { background-position:60px 0; } }
+  @keyframes flow-left { to { background-position:-60px 0; } }
+  /* the gateway "charges up" while it analyses and masks; sparks when it hides an item */
+  #live[data-phase="received"] .n-gw, #live[data-phase="analysis"] .n-gw, #live[data-phase="masked"] .n-gw, #live[data-phase="restored"] .n-gw { animation:charge .7s ease-in-out infinite alternate; }
+  @keyframes charge { from { box-shadow:0 0 4px 0 rgba(47,200,255,.2),0 0 8px 0 rgba(214,36,110,.15); } to { box-shadow:0 0 22px 4px rgba(47,200,255,.55),0 0 40px 8px rgba(214,36,110,.3); } }
+  .spark { position:absolute; width:.45em; height:.45em; margin:-.22em; border-radius:50%; background:#fff; box-shadow:0 0 6px 2px #2fc8ff,0 0 12px 4px #d6246e; pointer-events:none; z-index:3; animation:spark .7s ease-out forwards; }
+  @keyframes spark { 0% { opacity:1; transform:translate(0,0) scale(1); } 100% { opacity:0; transform:translate(var(--dx),var(--dy)) scale(.2); } }
+  .pk { position:absolute; left:50%; top:50%; margin-top:-.9em; opacity:0; white-space:nowrap; display:flex; gap:.3em; z-index:1; transform:translateX(-50%); will-change:transform,opacity; }
+  .pk .p { background:var(--c,#555); color:#fff; border-radius:1em; padding:.2em .65em; font:600 .82em ui-monospace, Menlo, monospace; }
+  .pk.right { animation:travel-right var(--dur,900ms) ease-in-out both; }
+  .pk.left { animation:travel-left var(--dur,900ms) ease-in-out both; }
+  @keyframes travel-right { 0% { opacity:0; transform:translateX(calc(-50% - var(--w)*.45)); } 15% { opacity:1; } 85% { opacity:1; } 100% { opacity:0; transform:translateX(calc(-50% + var(--w)*.45)); } }
+  @keyframes travel-left { 0% { opacity:0; transform:translateX(calc(-50% + var(--w)*.45)); } 15% { opacity:1; } 85% { opacity:1; } 100% { opacity:0; transform:translateX(calc(-50% - var(--w)*.45)); } }
+  #phase { font-size:1.9em; font-weight:700; text-align:center; line-height:1.25; min-height:1.3em; }
+  #phase.new { animation:rise .35s ease-out; }
+  #phase.error { color:#b3261e; }
+  #phase.waiting { animation:breathe 3.2s ease-in-out infinite; color:var(--gray); }
+  #below { text-align:center; color:var(--gray); min-height:1.4em; }
+  @keyframes rise { from { opacity:0; transform:translateY(.4em); } to { opacity:1; transform:none; } }
+  @keyframes breathe { 50% { opacity:.45; } }
+  .cascade { display:flex; flex-wrap:wrap; gap:.45em; justify-content:center; min-height:2.6em; margin:.7em 0 .3em; }
+  .lbl { border:2px solid var(--c); color:var(--c); background:#fff; border-radius:1.2em; padding:.15em .75em; font:600 .85em ui-monospace, Menlo, monospace; animation:rise .4s ease-out both; animation-delay:var(--d,0ms); }
+  .lbl i { font-style:normal; opacity:.6; margin:0 .3em; }
+  .lbl.others { border-color:#bbb; color:var(--gray); }
+
+  /* session recap */
+  .recap h3 { margin:0 0 2px; font-size:16px; }
+  .recap .sub { color:var(--gray, #6b7080); font-size:13px; margin-bottom:14px; }
+  .recap .numbers { display:grid; grid-template-columns:repeat(4, 1fr); gap:12px; margin-bottom:16px; }
+  .recap .number { border:1px solid var(--border); border-radius:12px; padding:12px 14px; background:#fff; }
+  .recap .number b { display:block; font-size:26px; line-height:1.15; }
+  .recap .number span { color:#6b7080; font-size:13px; }
+  .recap .blocks { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  .recap .block { border:1px solid var(--border); border-radius:12px; padding:12px 14px; background:#fff; min-width:0; }
+  .recap .block h4 { margin:0 0 8px; font-size:13px; text-transform:none; letter-spacing:0; }
+  .recap .block .note { margin-top:8px; }
+  .recap .pill-n { display:inline-block; background:#eef1f8; border-radius:999px; padding:3px 11px; margin:0 6px 6px 0; font-size:13px; }
+  .recap .pill-n b { color:var(--blue); margin-left:2px; }
+  .recap .pill-n.mag { background:#fde8f1; } .recap .pill-n.mag b { color:#a8124f; }
+  .recap ol.timings { list-style:none; margin:0; padding:0; font-size:13px; }
+  .recap ol.timings li { display:flex; gap:10px; padding:3px 0; border-bottom:1px solid #f0f1f5; }
+  .recap ol.timings li:last-child { border:0; }
+  .recap ol.timings .n { color:#8a8fa0; width:1.6em; flex:none; }
+  .recap ol.timings .d { flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .recap ol.timings .s { font-variant-numeric:tabular-nums; font-weight:600; }
+  .recap .big { font-size:22px; font-weight:700; }
+  .call { background:#f4f6fb; border:1px solid var(--border); border-radius:9px; padding:9px 12px; margin-bottom:8px; }
+  .call .call-title { margin-bottom:5px; }
+  .call .arg { display:flex; gap:10px; padding:2px 0; font-size:13px; }
+  .call .arg .k { flex:none; width:6.5em; color:var(--gray); }
+  .call .arg .v { flex:1; min-width:0; white-space:pre-wrap; word-break:break-word; font-family:ui-monospace,Menlo,monospace; font-size:12.5px; max-height:9em; overflow:auto; }
+  .call details.small { margin-top:4px; }
+  .result-title { margin:2px 0 4px; }
+  .tree { border:1px solid var(--border); border-radius:11px; max-height:78vh; overflow:auto; background:#fff; padding:6px; }
+  .tree { font:12.5px/1.6 ui-monospace, "SF Mono", Menlo, monospace; }
+  .jn-children { padding-left:18px; border-left:1px solid #eceef4; margin-left:5px; }
+  .jn.root > .jn-children { padding-left:0; border-left:0; margin-left:0; }
+  .jn.root > .jn-row, .jn.root > .jn-close { display:none; }
+  .jn-row { display:block; padding:1px 0; word-break:break-word; }
+  .jn.branch > .jn-row { cursor:pointer; border-radius:4px; } .jn.branch:not(.root) > .jn-row:hover { background:#f1f3f9; }
+  .jn-t, .jn-sp { display:inline-block; width:14px; color:#8a90a2; font-size:10px; }
+  .jn.branch > .jn-row > .jn-t::before { content:"\25B8"; } .jn.branch.open > .jn-row > .jn-t::before { content:"\25BE"; }
+  .jn-k { color:#1a5fb4; }
+  .jn-v.s { color:#2f7a3a; } .jn-v.number { color:#a35200; } .jn-v.boolean, .jn-v.null { color:#8250c4; }
+  .jn-preview { color:#8a90a2; } .jn.branch.open > .jn-row > .jn-preview { display:none; }
+  .jn-brace { display:none; color:#667085; } .jn.branch.open > .jn-row > .jn-brace { display:inline; }
+  .jn-close { display:none; color:#667085; padding-left:14px; } .jn.branch.open > .jn-close { display:block; }
+  .jn-more { color:var(--blue); cursor:pointer; font-size:12px; } .jn-more:hover { text-decoration:underline; }
+  .jn.str.long .jn-v.s { white-space:pre-wrap; display:inline-block; max-width:100%; }
+  .jn-chip { display:inline-block; background:#fde2ee; color:#a8124f; border-radius:10px; padding:0 8px; font:600 11px/1.6 -apple-system, "Segoe UI", sans-serif; margin-left:6px; }
+  .jn-chip.real { background:#dff3e6; color:#17703b; }
+  .notice.info { background:#eef3fd; border-color:#c9d8f5; margin:0 0 14px; } .notice.info a { color:var(--blue); font-weight:600; }
+  .recap .line { font-size:14px; margin-bottom:10px; } .recap .pill-row { margin-bottom:8px; }
+  .recap .recap-table { width:100%; border-collapse:collapse; font-size:13px; }
+  .recap .recap-table th { text-align:left; color:#6b7080; font-weight:500; padding:4px 8px; border-bottom:1px solid var(--border); }
+  .recap .recap-table td { padding:5px 8px; border-bottom:1px solid #f0f1f5; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .recap .recap-table td.d { max-width:420px; overflow:hidden; text-overflow:ellipsis; width:100%; }
+  .recap .recap-table td.n { color:#8a8fa0; }
+  .recap .recap-table tr[data-id] { cursor:pointer; } .recap .recap-table tr.sel td { background:#fde8f1; }
+  .recap .empty { color:#6b7080; padding:10px 0; }
+  .recap-steps { margin-top:14px; }
+  @media (max-width:900px) { .recap .numbers { grid-template-columns:1fr 1fr; } .recap .blocks { grid-template-columns:1fr; } }
+  #live .list5 { margin-top:.6em; border-top:1px solid var(--border); padding-top:.7em; }
+  #live .list5 table { font-size:.9em; }
+  #live .list5 td.asks { max-width:22em; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .link-status { font-size:.9em; color:var(--gray); }
+  .link-status.ok { color:var(--green); }
+  @media (prefers-reduced-motion: reduce) {
+    .pk.right, .pk.left { animation:none; }
+    .cable::after, .line[data-flow] .current, #live .n-gw { animation:none !important; }
+    .spark { display:none; }
+    .pk.on { opacity:1; transform:translateX(-50%); }
+    .node::after, #phase.new, #phase.waiting, .lbl { animation:none !important; }
+    #live[data-active="cc"] .n-cc::after, #live[data-active="gw"] .n-gw::after, #live[data-active="an"] .n-an::after { opacity:.8; }
+  }
+</style>
+</style>
+</head>
+<body>
+<div id="config" style="display:none">
+  <div class="dialog">
+    <h2>Connect Claude Code to the gateway</h2>
+    <p class="note" style="margin-top:0">Where do you want Claude Code messages to go through the gateway?</p>
+    <label class="scope"><input type="radio" name="scopeChoice" value="folder" checked> <b>Only in the folder I choose</b> <span class="note">(recommended: you can connect others later, one at a time)</span></label>
+    <label class="scope"><input type="radio" name="scopeChoice" value="user"> <b>In all folders on this computer</b></label>
+    <div class="row add-row" id="pathRow"><input type="text" id="claudeFolder" placeholder="Folder path"><button class="sec" id="chooseFolder">Browse...</button></div>
+    <div class="notice" id="globalNotice" style="display:none;margin:6px 0 0">Every Claude Code session on this computer, in any folder, will go through the gateway. If the gateway is off, Claude Code will not respond anywhere until you press "Disconnect".</div>
+    <div class="row"><button id="configureBtn">Configure</button><button class="sec" id="closeConfig" style="margin-left:auto">Close</button></div>
+    <p class="note" id="copied"></p>
+    <div id="configProblems"></div>
+    <div id="configError"></div>
+    <div class="folders" id="folderList"></div>
+    <p class="note">Afterwards, open a <b>new</b> Claude Code session: sessions that are already open do not go through the gateway.</p>
+  </div>
+</div>
+<header>
+  <h1>Privacy Gateway</h1>
+  <span class="note" id="key" style="color:#9aa1b4"></span>
+  <div class="status">
+    <button class="danger" id="reset" title="Clears history, the mapping table, the analysis memory and statistics. Configuration and lists are kept.">Reset data</button>
+    <span class="indicator" id="indicator">...</span>
+    <span class="pill" id="pill">...</span>
+    <label class="switch"><input type="checkbox" id="enabled"><span></span></label>
+  </div>
+</header>
+<nav class="tabs" id="tabs"><div class="inner">
+  <button data-tab="conversations">Conversations</button>
+  <button data-tab="settings">Settings</button>
+  <button data-tab="detections">Detections<span class="count" id="detectionsCount"></span></button>
+  <button data-tab="statistics">Statistics</button>
+  <button data-tab="try">Try a text</button>
+</div></nav>
+<div class="tab" id="tab-conversations">
+  <div class="card" id="live" data-active="">
+    <div class="head">
+      <h2><span class="dot"></span>Live</h2>
+      <span class="link-status" id="linkStatus">connecting...</span>
+    </div>
+    <div class="schema">
+      <div class="node n-cc">
+        <svg viewBox="0 0 32 32" fill="none" stroke="#16161a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="26" height="22" rx="3"/><path d="M9 13l5 4-5 4M17 22h6"/></svg>
+        <b>Claude Code</b><small>where you type</small>
+      </div>
+      <div class="line" id="line1"><i class="cable"></i><i class="current"></i><div class="pk" id="pk1"></div></div>
+      <div class="node n-gw">
+        <svg viewBox="0 0 32 32" fill="none" stroke="#d6246e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3l10 4v8c0 7-4.5 11.5-10 14C10.500 26.500 6 22 6 15V7z"/><path d="M11.500 16l3.500 3.500 6-7"/></svg>
+        <b>Gateway (on your computer)</b><small>hides the data</small>
+      </div>
+      <div class="line" id="line2"><i class="cable"></i><i class="current"></i><div class="pk" id="pk2"></div></div>
+      <div class="node n-an">
+        <svg viewBox="0 0 32 32" fill="none" stroke="#16161a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 25a6 6 0 010-12 8 8 0 0115.500-1.500A5 5 0 0123 25z"/></svg>
+        <b>Anthropic</b><small>outside your computer</small>
+      </div>
+    </div>
+    <div id="phase" class="waiting">Waiting for a message from Claude&hellip;</div>
+    <div id="below"></div>
+    <div class="cascade" id="cascade"></div>
+    <details class="fold recap-steps"><summary>Latest live steps</summary><div class="list5" id="list5"></div></details>
+  </div>
+    <div class="card">
+      <h2>Conversations with Claude <span class="note" id="exchangeTime"></span></h2>
+      <p class="note" style="margin:0 0 6px">A <b>session</b> is one Claude Code chat. Inside it are the <b>turns</b>: each turn is one question from you with the whole answer from Claude. Each turn is made of <b>steps</b>, that is the individual calls to Anthropic (the question, then one for every file read or command run).</p>
+      <div class="conv-head"><label>Folder: <select id="folderSelect"></select></label>
+        <label style="display:inline-flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" id="follow" checked> follow the latest</label></div>
+      <div class="finder" id="columns">
+        <div class="col"><h4>Sessions</h4><div class="list" id="colSessions"></div></div>
+        <div class="col"><h4>Questions</h4><div class="list" id="colTurns"></div></div>
+        <div class="col"><h4>Steps</h4><div class="list" id="colSteps"></div></div>
+      </div>
+      <div>
+        <div class="detail" id="detail">
+          <div class="recap" id="recap"></div>
+          <div id="stepView">
+            <div class="bar">
+              <span class="seg-btn" id="selDirection"><button data-v="request" class="sel" id="btnOutbound" title="What goes from Claude Code to Anthropic">Outbound</button><button data-v="response" id="btnInbound" title="What comes back from Anthropic to Claude Code">Inbound</button></span>
+              <span class="seg-btn" id="selView"><button data-v="readable" class="sel">Readable</button><button data-v="raw">Raw</button></span>
+              <label class="note"><input type="checkbox" id="allMessages"> all messages of the request</label>
+              <span class="note"><mark class="real">real value</mark> <mark>placeholder</mark></span>
+              <span id="rawBtn" hidden><button class="sec" id="openAll">Open all</button> <button class="sec" id="closeAll">Close all</button></span>
+            </div>
+            <div id="expiredNotice"></div>
+            <div id="continueNote"></div>
+            <div class="columns">
+              <div class="column"><b id="titleLeft"></b><div class="scroll"><div class="body" id="left"></div><div class="marks" id="marksleft" title="highlighted parts: click to jump to them"></div></div><div class="meta" id="metaLeft"></div></div>
+              <div class="column"><b id="titleRight"></b><div class="scroll"><div class="body" id="right"></div><div class="marks" id="marksright" title="highlighted parts: click to jump to them"></div></div><div class="meta" id="metaRight"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+</div>
+<div class="tab" id="tab-settings" hidden>
+  <p class="intro">What the gateway hides and which folders Claude Code goes through it from. After a change press <b>Save</b>.</p>
+  <div class="two">
+  <section>
+    <div class="card">
+      <h2>What to mask</h2>
+      <div id="engine">
+        <h3 style="margin-top:0">Recognition engine</h3>
+        <p class="note" style="margin:0 0 6px">Finds names, places and companies. Emails, phone numbers, fiscal codes, VAT numbers, IBANs and cards are recognised by rules, with any engine.</p>
+        <div class="opt"><label class="ent"><input type="radio" name="engine" value="spacy"> spaCy Italian <small>(light, fast)</small></label>
+        <div class="note" id="spacyStatus"></div></div>
+        <div class="opt"><label class="ent"><input type="radio" name="engine" value="gliner"> GLiNER2-PII multilingual <small>(more accurate, slower)</small></label>
+        <div class="note" id="glinerStatus"></div></div>
+        <div id="glinerHelp"></div>
+      </div>
+      <h3>Which data to hide</h3>
+      <div id="entities"></div>
+      <details class="fold"><summary>Advanced: <span>Minimum confidence</span> <code id="thresholdV2"></code></summary>
+        <div class="row"><input type="range" id="threshold" min="0" max="1" step="0.05" style="flex:1"><code id="thresholdV"></code></div>
+        <p class="note">Below this confidence the recognition does not mask. Lower = masks more but makes more mistakes.</p>
+      </details>
+    </div>
+  </section>
+  <section>
+    <div class="card">
+      <h2>Never mask</h2>
+      <p class="note" style="margin:-6px 0 10px">Words the gateway always leaves as they are, one per line.</p>
+      <textarea id="never" rows="5" placeholder="one word per line"></textarea>
+      <h2 class="divided">Always mask</h2>
+      <p class="note" style="margin:-6px 0 10px">Words the gateway always hides, one per line.</p>
+      <textarea id="always" rows="4" placeholder="customer codes, project names..."></textarea>
+    </div>
+    <div class="card">
+      <h2>Connection with Claude Code</h2>
+      <div id="configRow" class="folders"></div>
+      <div class="row"><button class="sec" id="openConfig">Connect a folder...</button></div>
+      <p class="note">If the gateway is off and the rows are active, Claude Code does not respond: before closing the gateway use "Disconnect".</p>
+    </div>
+    <details class="card">
+      <summary>Advanced settings</summary>
+      <div class="inner">
+        <label class="ent"><input type="checkbox" id="mask_system"> Also analyse the system instructions <small>usually not</small></label>
+        <label class="ent"><input type="checkbox" id="scan_reminders"> Analyse the Claude Code reminders <small>CLAUDE.md, skills</small></label>
+        <h3>History</h3>
+        <div class="row" style="margin-top:0"><span>Keep the content of requests for</span><input type="number" id="retention_days" min="1" max="365" style="width:72px"><span>days</span></div>
+        <p class="note">After this time the statistics remain, but the full text of the requests is deleted.</p>
+        <div class="row"><button class="danger" id="clearHistory">Clear history</button></div>
+      </div>
+    </details>
+  </section>
+  </div>
+    <div class="savebar"><button id="save">Save</button><span class="note" id="saved">Saves the settings of this tab.</span></div>
+</div>
+<div class="tab" id="tab-detections" hidden>
+  <p class="intro">Every piece of personal data the gateway found and replaced with a placeholder, and the table it needs to put the real values back into the answers.</p>
+    <div class="card">
+      <h2><span class="dot"></span>Live detections <span class="note filter-note"></span></h2>
+      <div class="row" style="margin:0 0 14px"><label style="display:inline-flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" id="onlyNew"> show only new items</label><span class="note">each row is a piece of personal data found and replaced. Click = opens the turn.</span></div>
+      <div class="feed" id="feed"></div>
+    </div>
+    <div class="card">
+      <h2>Mapping table <span class="note">(of the most recent conversation: each conversation has its own; it stays only on this computer)</span></h2>
+      <table id="vault"></table>
+      <div class="row"><button class="danger" id="clearVault">Clear table</button></div>
+    </div>
+</div>
+<div class="tab" id="tab-statistics" hidden>
+    <div class="card">
+      <h2>Statistics <span class="note filter-note"></span></h2>
+      <div class="bar">
+        <span class="seg-btn" id="selPeriod"><button data-v="today" class="sel">Today</button><button data-v="7">7 days</button><button data-v="30">30 days</button><button data-v="range">From... to...</button></span>
+        <span id="range" style="display:none">from <input type="date" id="dateFrom"> to <input type="date" id="dateTo"></span>
+      </div>
+      <div id="statistics"></div>
+    </div>
+    <details class="card">
+      <summary>Requests <span class="note" style="font-weight:400">technical list of the calls received</span></summary>
+      <div class="inner"><table id="requestLog"></table></div>
+    </details>
+</div>
+<div class="tab narrow" id="tab-try" hidden>
+  <p class="intro">Paste a text and see what the gateway would mask with the current settings, without going through Claude.</p>
+    <div class="card">
+      <h2>Try a text</h2>
+      <textarea id="tryText" rows="4">Buongiorno, sono Mario Rossi della Ferretti Srl di Bologna. Scrivetemi a mario.rossi@example.com o al 333 1234567. CF RSSMRA80A01A944I, IBAN IT60X0542811101000000123456.</textarea>
+      <div class="row"><button id="tryBtn">Try</button><span class="note">as in a new conversation; it does not touch the mapping table</span><span class="note" id="tryInfo" style="margin-left:auto"></span></div>
+      <div class="box" style="margin-top:14px"><pre id="tryResult"></pre></div>
+      <table id="tryTable" style="margin-top:14px"></table>
+    </div>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => (s||"").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));   // also " : needed inside title="..."
+const PLACEHOLDER = "\\b(?:PERSON|LOCATION|COMPANY|BIRTH_DATE|HEALTH_DATA|SECRET|EMAIL|PHONE|FISCAL_CODE|VAT_NUMBER|IBAN|CREDIT_CARD|ID_CARD|PASSPORT|DRIVER_LICENSE|IP|URL|DATE|CONFIDENTIAL)_\\d+\\*?";
+const highlight = s => esc(s).replace(new RegExp(PLACEHOLDER, "g"), m => `<mark>${m}</mark>`);
+let loaded = false;
+
+// ---- last exchange: request/response, readable/raw
+let realValues = [];          // from the mapping table, to highlight them
+let exchange = {};
+const view = { direction: "request", mode: "readable" };
+
+let _reCache = null, _reKey = "";
+function highlightRegex() {
+  // real values are highlighted only as whole words: "gh" must not colour "catalogs"
+  const key = realValues.length + "|" + (realValues[0] || "") + "|" + (realValues[realValues.length - 1] || "");
+  if (_reCache && key === _reKey) return _reCache;
+  const reals = realValues.map(v => v.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+  const L = "[\\p{L}\\p{N}_]";
+  _reKey = key;
+  return _reCache = new RegExp([PLACEHOLDER, ...reals.map(v => `(?<!${L})${v}(?!${L})`)].join("|"), "gu");
+}
+const placeholderOf = {};   // real text (also "Bellini" merged with "Marco Bellini") -> placeholder, in the chosen turn
+const realTitle = v => { const ph = placeholderOf[v]; return ph ? `In the mapping table: ${ph}. If it is not personal data, add it to "Never mask".` : "Present in the mapping table"; };
+function highlightAll(text) {
+  // placeholders in magenta, real values in green; everything else is only escaped
+  text = typeof text === "string" ? text : JSON.stringify(text, null, 2);
+  const re = highlightRegex();
+  let out = "", from = 0;
+  for (const m of text.matchAll(re)) {
+    out += esc(text.slice(from, m.index));
+    out += new RegExp("^" + PLACEHOLDER + "$").test(m[0]) ? `<mark>${esc(m[0])}</mark>` : `<mark class="real" title="${esc(realTitle(m[0]))}">${esc(m[0])}</mark>`;
+    from = m.index + m[0].length;
+  }
+  return out + esc(text.slice(from));
+}
+
+// ---- what a piece of text added by Claude Code is (recognised from its content)
+const CONTEXT_TYPES = [
+  [/Contents of [^\n]*CLAUDE\.md/, "CLAUDE.md"],
+  [/MEMORY\.md|auto-memory/, "Memory"],
+  [/skills are available|Skill tool:/, "Skill list"],
+  [/hook success|hook additional context|hook blocking/i, "Hook output"],
+  [/MCP Server Instructions|MCP servers/, "MCP instructions"],
+  [/agent types|Available agent/i, "Agent list"],
+  [/deferred tools/i, "On-demand tools"],
+  [/gitStatus|git status at the start/, "Git status"],
+  [/currentDate|Today's date/i, "Today's date"],
+  [/userEmail/, "Account data"],
+  [/^<total_tokens>|token budget/i, "Token counter"],
+  [/todo list|TodoWrite|TaskCreate/i, "Task list"],
+  [/file was modified|has been modified/i, "File changed"],
+];
+function contextLabels(t) {
+  const e = CONTEXT_TYPES.filter(([re]) => re.test(t)).map(([, n]) => n);
+  return e.length ? e : ["Reminder"];
+}
+const countMarks = html => (html.match(/<mark/g) || []).length;
+const maskedChip = html => { const n = countMarks(html); return n ? ` <span class="chip-mask">${n} highlighted</span>` : ""; };
+
+// a closed box for a piece of automatic context, with labels saying what it contains
+function contextDetails(title, text) {
+  const inner = highlightAll(text);
+  const chip = contextLabels(text).map(e => `<span class="chip">${esc(e)}</span>`).join("");
+  return `<details class="context"><summary>${title} ${chip} <span class="note">${text.length.toLocaleString("en-GB")} characters</span>${maskedChip(inner)}</summary><div class="text">${inner}</div></details>`;
+}
+const contextBox = contextDetails;   // each piece of surrounding context is a closed row, in its own place
+
+// text of a message: <...> tags are Claude Code context, the rest is written by the user
+function readableText(t, role) {
+  const parts = []; let from = 0;
+  // pasted text: Claude Code wraps it in <pasted_content id="..."> but the user wrote it
+  t = (t || "").replace(/<pasted_content\b[^>]*>([\s\S]*?)<\/pasted_content\b[^>]*>/g, (_, x) => x.trim());
+  const free = s => {
+    s = s.trim(); if (!s) return;
+    parts.push(role === "user"
+      ? `<div class="user-request"><div class="label">Written by the user</div><div class="text">${highlightAll(s)}</div></div>`
+      : `<div class="text">${highlightAll(s)}</div>`);
+  };
+  for (const m of (t || "").matchAll(/<([a-z][\w-]*)>[\s\S]*?<\/\1>/g)) {
+    free(t.slice(from, m.index));
+    parts.push(contextBox(`Automatic context &lt;${esc(m[1])}&gt;`, m[0]));
+    from = m.index + m[0].length;
+  }
+  free(t.slice(from));
+  return parts.join("");
+}
+
+// ---- which tool Claude called and with which arguments (matching tool_use_id)
+const TOOL_LABELS = { Read: "File read", Write: "File write", Edit: "File edit", MultiEdit: "File edit", NotebookEdit: "Notebook edit",
+  Bash: "Command", Grep: "Search", Glob: "Search", WebFetch: "Web page fetch", WebSearch: "Web search",
+  Agent: "Sub-agent", Task: "Sub-agent", Skill: "Skill", TodoWrite: "Task list", ToolSearch: "Tool search" };
+const ARG_LABELS = { file_path: "File", notebook_path: "File", path: "Folder", command: "Command", pattern: "Search", glob: "File type",
+  url: "Address", query: "Search", description: "Description", prompt: "Request", skill: "Skill", old_string: "Text to change", new_string: "New text", content: "Content" };
+const MAIN_ARGS = ["file_path", "notebook_path", "path", "command", "pattern", "glob", "url", "query", "description", "skill"];
+// readable server name of a connector: claude.ai connectors are named with a code (uuid) or "claude_ai_Gmail"
+const serverName = srv => /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(srv) ? "" : srv.replace(/^claude_ai_/, "").replace(/_/g, " ");
+const connectorName = (srv, action) => { const n = serverName(srv); return `Connector${n ? " " + n : ""}: ${action.replace(/_/g, " ")}`; };
+function toolTitle(name) {
+  const m = /^mcp__(.+?)__(.+)$/.exec(name || "");
+  if (m) return connectorName(m[1], m[2]);
+  return TOOL_LABELS[name] || name || "Tool";
+}
+const argText = v => typeof v === "string" ? v : JSON.stringify(v);
+function callHtml(use) {
+  if (!use) return "";
+  const input = use.input && typeof use.input === "object" ? use.input : {};
+  const keys = Object.keys(input);
+  let main = MAIN_ARGS.filter(k => k in input);
+  if (!main.length) main = keys.filter(k => ["string", "number", "boolean"].includes(typeof input[k])).slice(0, 3);
+  const others = keys.filter(k => !main.includes(k));
+  const row = k => `<div class="arg"><span class="k">${esc(ARG_LABELS[k] || k)}</span><span class="v">${highlightAll(argText(input[k]))}</span></div>`;
+  return `<div class="call"><div class="call-title"><span class="type tool">Call</span> <b>${esc(toolTitle(use.name))}</b>${/^mcp__/.test(use.name || "") ? "" : ` <span class="note">${esc(use.name)}</span>`}</div>
+    ${main.map(row).join("") || (others.length ? "" : `<div class="note">no arguments</div>`)}
+    ${others.length ? `<details class="small"><summary>Other parameters (${others.length})</summary>${others.map(row).join("")}</details>` : ""}</div>`;
+}
+
+function readableBlock(b, role, toolNames) {
+  const wrapper = h => h.trim() ? `<div class="block">${h}</div>` : "";
+  if (typeof b === "string") return wrapper(readableText(b, role));
+  switch (b.type) {
+    case "text": return wrapper(readableText(b.text, role));
+    case "tool_use":   // in the request history the call is shown above its result: one line is enough here
+      return toolNames ? `<div class="block"><span class="type tool">Call</span> <b>${esc(toolTitle(b.name))}</b> <span class="note">result below</span></div>`
+        : `<div class="block">${callHtml(b)}</div>`;
+    case "tool_result": {
+      const c = typeof b.content === "string" ? b.content
+        : (b.content || []).map(x => x.type === "text" ? x.text : `[${x.type}]`).join("\n");
+      const use = toolNames?.[b.tool_use_id];
+      return `<div class="block result">${callHtml(use)}<div class="result-title"><span class="type tool">Result${use ? "" : " of a tool"}</span>${b.is_error ? " <b>error</b>" : ""}</div><pre>${highlightAll(c)}</pre></div>`;
+    }
+    case "thinking": return `<div class="block"><details><summary><span class="type">reasoning</span> not touched by the gateway</summary><div class="text">${highlightAll(b.thinking || "(hidden)")}</div></details></div>`;
+    case "redacted_thinking": return `<div class="block"><span class="type">reasoning</span> <span class="empty">encrypted</span></div>`;
+    case "image": case "document": return `<div class="block"><span class="type">${esc(b.type)}</span> <span class="empty">passes through as is</span></div>`;
+    default: return `<div class="block"><span class="type">${esc(b.type)}</span><pre>${highlightAll(b)}</pre></div>`;
+  }
+}
+
+const ROLE_NAMES = { user: "User", assistant: "Claude", system: "Added by Claude Code" };
+function readableMessage(m, toolNames = null) {
+  const c = typeof m.content === "string" ? [m.content] : (m.content || []);
+  if (m.role === "system") {
+    // trailing "system" messages: hook output and reminders, all automatic context
+    const text = c.map(b => typeof b === "string" ? b : (b.text || "")).join("\n");
+    return `<div class="msg system">${contextBox("Message added by Claude Code (system)", text)}</div>`;
+  }
+  const blocks = c.map(b => readableBlock(b, m.role, toolNames)).join("");
+  if (!blocks.trim()) return "";
+  const onlyResults = m.role === "user" && c.length && c.every(b => b && b.type === "tool_result");
+  const role = onlyResults ? "Tool results (files read, commands)" : (ROLE_NAMES[m.role] || esc(m.role));
+  return `<div class="msg ${esc(m.role)}"><div class="role">${role}</div>${blocks}</div>`;
+}
+
+function describeSystem(b, i) {
+  const t = b.text || "";
+  if (t.startsWith("x-anthropic-billing-header")) return "Header (version, origin, turn)";
+  if (t.startsWith("Note: in this conversation personal data")) return "Note added by the gateway";
+  if (b.cache_control?.scope === "global") return "Fixed Claude Code instructions (same for everyone, never touched)";
+  if (/^You are /.test(t)) return "Claude Code introduction";
+  return "Instructions of this session: " + contextLabels(t).join(", ");
+}
+
+function systemRow(b, i) {
+  const text = b.text || "", inner = highlightAll(text);
+  const note = text.startsWith("Note: in this conversation");   // the gateway note cites placeholders as an example: they are not counted
+  return `<details class="context"><summary><span class="chip">${i + 1}</span> ${esc(describeSystem(b, i))} <span class="note">${text.length.toLocaleString("en-GB")} characters</span>${note ? "" : maskedChip(inner)}</summary><div class="text">${inner}</div></details>`;
+}
+const sectionTitle = t => `<div class="section">${t}</div>`;
+
+// the request as sent: the parts in the same order as the JSON (instructions, messages, tools...)
+function readableRequest(r) {
+  if (!r) return { main: `<span class="empty">no request</span>`, meta: "" };
+  const sys = typeof r.system === "string" ? [{ type: "text", text: r.system }] : (r.system || []);
+  const tools = r.tools || [];
+  const msgs = r.messages || [];
+  const all = $("allMessages").checked;
+  const shown = all ? msgs : msgs.slice(-4);
+  const toolNames = {};
+  for (const m of msgs) for (const b of (Array.isArray(m.content) ? m.content : []))
+    if (b.type === "tool_use") toolNames[b.id] = b;
+  const sections = {
+    system: () => sys.length ? sectionTitle(`System instructions (${sys.length} ${sys.length === 1 ? "block" : "blocks"})`) + sys.map(systemRow).join("") : "",
+    messages: () => sectionTitle(`Messages (${msgs.length})`) +
+      (!all && msgs.length > 4 ? `<div class="note" style="margin-bottom:14px">... ${msgs.length - 4} earlier messages hidden (tick "all messages of the request" to see them)</div>` : "") +
+      (shown.map(m => readableMessage(m, toolNames)).join("") || `<div class="empty">No messages.</div>`),
+    tools: () => tools.length ? sectionTitle(`Tools (${tools.length})`) +
+      `<details class="context"><summary>List of the tools Claude can use <span class="note">${tools.length}</span></summary><div class="text">${tools.map(t => esc(t.name)).join(", ")}</div></details>` : "",
+  };
+  const order = Object.keys(r).filter(k => k in sections);
+  for (const k of Object.keys(sections)) if (!order.includes(k) && k !== "tools") order.push(k);
+  const main = order.map(k => sections[k]()).join("") || `<div class="empty">Empty request.</div>`;
+  const continued = r.thread?.type === "continue" ? " · next turn: Anthropic already has the earlier messages" : "";
+  const meta = `model ${esc(r.model || "?")} · ${msgs.length} messages · system instructions ${sys.reduce((n, b) => n + (b.text || "").length, 0).toLocaleString("en-GB")} characters · ${tools.length} tools${continued}`;
+  return { main, meta };
+}
+
+// ---- marks beside the column, like the changes in the VS Code scrollbar
+function drawMarks(id) {
+  const body = $(id), bar = $("marks" + id);
+  bar.innerHTML = "";
+  const height = body.scrollHeight || 1, top0 = body.getBoundingClientRect().top - body.scrollTop;
+  const seen = new Set();
+  for (const mk of body.querySelectorAll("mark, .jn-chip")) {
+    // if the mark is inside a closed box, point at the box title
+    let target = mk, d = mk.closest("details:not([open])");
+    while (d) { target = d.querySelector(":scope > summary"); d = d.parentElement.closest("details:not([open])"); }
+    const y = target.getBoundingClientRect().top - top0;
+    const pct = Math.min(99.5, (y / height) * 100);
+    const key = Math.round(pct * 2) + (mk.classList.contains("real") ? "v" : "s");
+    if (seen.has(key)) continue;
+    seen.add(key);
+    const s = document.createElement("div");
+    s.className = "tick" + (mk.classList.contains("real") ? " real" : "");
+    s.style.top = pct + "%";
+    s.title = mk.textContent;
+    s.onclick = () => {
+      if (mk.classList.contains("jn-chip")) { const r = mk.closest(".jn-row"); r.click(); r.scrollIntoView({ block: "center" }); return; }
+      for (let p = mk.closest("details"); p; p = p.parentElement.closest("details")) p.open = true;
+      mk.scrollIntoView({ block: "center" });
+      mk.classList.add("flash"); setTimeout(() => mk.classList.remove("flash"), 1200);
+    };
+    bar.appendChild(s);
+  }
+}
+// the two columns scroll together (same percentage), so you always look at the same spot
+let syncing = false;
+for (const [from, to] of [["left", "right"], ["right", "left"]]) $(from).addEventListener("scroll", () => {
+  if (syncing) { syncing = false; return; }
+  const x = $(from), y = $(to), max = x.scrollHeight - x.clientHeight, maxY = y.scrollHeight - y.clientHeight;
+  if (max <= 0 || maxY <= 0) return;
+  const target = Math.round(x.scrollTop / max * maxY);
+  if (Math.abs(target - y.scrollTop) > 1) { const before = y.scrollTop; syncing = true; y.scrollTop = target; if (y.scrollTop === before) syncing = false; }
+});
+for (const id of ["left", "right"]) $(id).addEventListener("toggle", () => drawMarks(id), true);
+window.addEventListener("resize", () => { drawMarks("left"); drawMarks("right"); });
+
+// ---- tabs: the last choice stays in the address (#settings), so it survives a reload
+const TABS = ["conversations", "settings", "detections", "statistics", "try"];
+function showTab(name) {
+  if (!TABS.includes(name)) name = "conversations";
+  for (const s of TABS) $("tab-" + s).hidden = s !== name;
+  for (const b of document.querySelectorAll("#tabs button")) b.classList.toggle("sel", b.dataset.tab === name);
+  if (location.hash !== "#" + name) history.replaceState(null, "", "#" + name);
+  if (name === "conversations") { drawMarks("left"); drawMarks("right"); }
+  if (name === "detections") { unseenDetections = 0; $("detectionsCount").textContent = ""; }
+}
+// badge on the "Detections" tab: how many items have arrived since you last looked
+let unseenDetections = 0;
+function markNewDetections(n) {
+  if (!$("tab-detections").hidden) return;
+  unseenDetections += n;
+  $("detectionsCount").textContent = unseenDetections || "";
+}
+$("tabs").onclick = e => { const b = e.target.closest("button[data-tab]"); if (b) showTab(b.dataset.tab); };
+window.addEventListener("hashchange", () => showTab(location.hash.slice(1)));
+showTab(location.hash.slice(1));
+
+function readableResponse(r) {
+  if (!r) return { main: `<span class="empty">waiting for the response...</span>`, meta: "" };
+  const u = r.usage || {};
+  return { main: readableMessage({ role: "assistant", content: r.content }) || `<span class="empty">response without text</span>`,
+    meta: `${esc(r.model || "")} · end: ${esc(r.stop_reason || "")} · tokens in ${u.input_tokens ?? "?"} (+${u.cache_read_input_tokens ?? 0} from cache) / out ${u.output_tokens ?? "?"}` };
+}
+
+// placeholder -> real value (used for highlighting)
+// ---- Raw: collapsible JSON tree (like VS Code). Children are drawn only when opened.
+const roots = { left: null, right: null };   // the two JSON documents shown
+let openRaw = new Set(), openStrings = new Set();   // open paths: same in both columns
+const encodePath = p => encodeURIComponent(JSON.stringify(p));
+const EXACT_PH = new RegExp("^" + PLACEHOLDER + "$");
+const jsonType = v => v === null ? "null" : Array.isArray(v) ? "array" : typeof v;
+const childrenOf = v => Array.isArray(v) ? v.map((x, i) => [i, x]) : Object.entries(v);
+function countHighlights(v) {
+  let ph = 0, re = 0;
+  for (const m of JSON.stringify(v).matchAll(highlightRegex())) EXACT_PH.test(m[0]) ? ph++ : re++;
+  return [ph, re];
+}
+const highlightChip = v => {
+  const [ph, re] = countHighlights(v), n = ph + re;
+  return n ? ` <span class="jn-chip${ph ? "" : " real"}" title="highlighted parts in here: click to open">${n} highlighted</span>` : "";
+};
+function jsonPreview(v) {
+  const arr = Array.isArray(v), n = arr ? v.length : Object.keys(v).length;
+  const where = arr ? `${n} ${n === 1 ? "item" : "items"}` : `${n} ${n === 1 ? "key" : "keys"}`;
+  let hint = "";
+  if (!arr) for (const k of ["event", "type", "role", "name"]) if (typeof v[k] === "string") { hint = `"${esc(k)}": "${esc(v[k].slice(0, 40))}" `; break; }
+  return arr ? `[ … ${where} ]` : `{ ${hint}… ${where} }`;
+}
+function jsonNode(key, v, path, inArray) {
+  const enc = encodePath(path), k = key === null ? "" : `<span class="jn-k">${inArray ? key : `"${esc(String(key))}"`}: </span>`;
+  if (v !== null && typeof v === "object") {
+    const open = path.length === 0 || openRaw.has(enc), arr = Array.isArray(v);
+    return `<div class="jn branch${open ? " open" : ""}" data-p="${enc}"><div class="jn-row"><span class="jn-t"></span>${k}<span class="jn-brace">${arr ? "[" : "{"}</span><span class="jn-preview">${jsonPreview(v)}</span>${open ? "" : highlightChip(v)}</div>` +
+      `<div class="jn-children">${open ? jsonChildren(v, path) : ""}</div><div class="jn-close">${arr ? "]" : "}"}</div></div>`;
+  }
+  if (typeof v === "string") {
+    const long = v.length > 160, expanded = long && openStrings.has(enc);
+    const text = JSON.stringify(long && !expanded ? v.slice(0, 120) : v);
+    const tail = !long ? "" : expanded ? ` <span class="jn-more">collapse</span>`
+      : ` <span class="jn-more">… ${v.length.toLocaleString("en-GB")} characters · show all</span>${highlightChip(v)}`;
+    return `<div class="jn str${expanded ? " long" : ""}" data-p="${enc}"><div class="jn-row"><span class="jn-sp"></span>${k}<span class="jn-v s">${highlightAll(text)}</span>${tail}</div></div>`;
+  }
+  return `<div class="jn"><div class="jn-row"><span class="jn-sp"></span>${k}<span class="jn-v ${jsonType(v)}">${esc(String(v))}</span></div></div>`;
+}
+function jsonChildren(v, path) {
+  const arr = Array.isArray(v);
+  return childrenOf(v).map(([k, x]) => jsonNode(k, x, path.concat([k]), arr)).join("");
+}
+function rawTree(id, value) {
+  if (value === null || value === undefined || value === "") { roots[id] = null; return `<span class="empty">no content</span>`; }
+  roots[id] = value;
+  if (typeof value !== "object") return `<pre class="raw">${highlightAll(String(value))}</pre>`;
+  return `<div class="tree">${jsonNode(null, value, [], Array.isArray(value)).replace('class="jn branch open"', 'class="jn branch root open"')}</div>`;
+}
+function sseEvents(t) {
+  return t.split("\n\n").filter(x => x.trim()).map(b => {
+    const ev = /^event: (.*)$/m.exec(b), d = /^data: (.*)$/m.exec(b);
+    let data; try { data = JSON.parse(d ? d[1] : ""); } catch (e) { data = d ? d[1] : b; }
+    return { event: ev ? ev[1] : "", data };
+  });
+}
+const valueAt = (root, path) => path.reduce((v, k) => v?.[k], root);
+function setJsonNode(id, enc, open) {
+  const el = $(id).querySelector(`.jn.branch[data-p="${enc}"]`);
+  if (!el) return;
+  const path = JSON.parse(decodeURIComponent(enc)), v = valueAt(roots[id], path), children = el.querySelector(":scope > .jn-children");
+  el.classList.toggle("open", open);
+  children.innerHTML = open && v ? jsonChildren(v, path) : "";   // closed = no children in the DOM
+  const row = el.querySelector(":scope > .jn-row");
+  row.querySelectorAll(".jn-chip").forEach(c => c.remove());
+  if (!open && v) row.insertAdjacentHTML("beforeend", highlightChip(v));
+}
+function toggleJsonNode(enc, open) {
+  open ? openRaw.add(enc) : openRaw.delete(enc);
+  for (const id of ["left", "right"]) { setJsonNode(id, enc, open); drawMarks(id); }   // the other column does the same
+}
+function toggleJsonString(enc) {
+  openStrings.has(enc) ? openStrings.delete(enc) : openStrings.add(enc);
+  for (const id of ["left", "right"]) {
+    const el = $(id).querySelector(`.jn.str[data-p="${enc}"]`); if (!el) continue;
+    const path = JSON.parse(decodeURIComponent(enc)), v = valueAt(roots[id], path);
+    el.outerHTML = jsonNode(path[path.length - 1], v, path, typeof path[path.length - 1] === "number");
+    drawMarks(id);
+  }
+}
+for (const id of ["left", "right"]) $(id).addEventListener("click", e => {
+  const more = e.target.closest(".jn-more");
+  if (more) { toggleJsonString(more.closest(".jn").dataset.p); return; }
+  const row = e.target.closest(".jn.branch > .jn-row");
+  if (!row || getSelection().toString()) return;
+  const node = row.parentElement;
+  if (node.classList.contains("root")) return;
+  toggleJsonNode(node.dataset.p, !node.classList.contains("open"));
+});
+function allContainers(v, path, out) {
+  if (v === null || typeof v !== "object") return;
+  out.add(encodePath(path));
+  for (const [k, x] of childrenOf(v)) allContainers(x, path.concat([k]), out);
+}
+$("openAll").onclick = () => {
+  for (const id of ["left", "right"]) if (roots[id]) allContainers(roots[id], [], openRaw);
+  for (const id of ["left", "right"]) if (roots[id]) { openStrings.clear(); }
+  drawExchange();
+};
+$("closeAll").onclick = () => { openRaw.clear(); openStrings.clear(); drawExchange(); };
+$("continueNote").addEventListener("click", e => {
+  const a = e.target.closest("a[data-step]"); if (!a) return;
+  e.preventDefault(); choose(undefined, undefined, Number(a.dataset.step));
+});
+
+// stretchable boxes: dragging the bottom-right corner makes the box grow beyond its maximum height
+document.addEventListener("pointerdown", e => {
+  const el = e.target.closest(".block pre, .column .body"); if (!el) return;
+  const r = el.getBoundingClientRect();
+  if (e.clientX > r.right - 22 && e.clientY > r.bottom - 22) { el.style.height = el.offsetHeight + "px"; el.style.maxHeight = "none"; }
+});
+
+function drawExchange() {
+  const s = exchange, request = view.direction === "request", raw = view.mode === "raw";
+  $("expiredNotice").innerHTML = s.expired ? `<div class="notice" style="font-size:13px;padding:7px 12px">The full content of this step has been deleted (it is kept for ${EXPIRY_DAYS()} days). The detections and statistics remain.</div>` : "";
+  const pp = turn && turn.steps ? turn.steps.find(p => p.id === selStep) : null;
+  $("btnOutbound").textContent = "Outbound" + (pp ? " · " + describeOutbound(pp.asks).replace(/<[^>]+>/g, "") : "");
+  $("btnInbound").textContent = "Inbound" + (pp ? " · " + describeInbound(pp.answers).replace(/<[^>]+>/g, "") : "");
+  $("titleLeft").textContent = request ? "Claude Code sends (before the gateway)" : "Anthropic answers (before the gateway)";
+  $("titleRight").textContent = request ? "Anthropic receives (after the gateway)" : "Claude Code receives (after the gateway)";
+  let left, right, a = null, b = null;
+  if (request) {
+    if (raw) { left = rawTree("left", s.request_before); right = rawTree("right", s.request_after); }
+    else { a = readableRequest(s.request_before); b = readableRequest(s.request_after); left = a.main; right = b.main; }
+  } else if (raw) {   // raw of the response = the event stream as it travels on the wire
+    left = rawTree("left", s.sse_before ? sseEvents(s.sse_before) : s.response_before); right = rawTree("right", s.sse_after ? sseEvents(s.sse_after) : s.response_after);
+  } else { a = readableResponse(s.response_before); b = readableResponse(s.response_after); left = a.main; right = b.main; }
+  $("rawBtn").hidden = !raw;
+  const first = turn && turn.steps && turn.steps.length ? turn.steps[0].id : null;
+  $("continueNote").innerHTML = request && !s.expired && s.request_before?.thread?.type === "continue" && first !== null && first !== s.id
+    ? `<div class="notice info">Next step: Claude Code sends only the new messages; the full system instructions and tools are in the <a href="#" data-step="${first}">first step of the turn</a>.</div>` : "";
+  $("metaLeft").innerHTML = a ? a.meta : ""; $("metaRight").innerHTML = b ? b.meta : "";
+  // the scroll position is kept when redrawing
+  for (const [id, html] of [["left", left], ["right", right]]) { const el = $(id), y = el.scrollTop; el.innerHTML = html; el.scrollTop = y; drawMarks(id); }
+}
+
+// ---- formats and utilities
+const j = async url => { const r = await fetch(url); if (!r.ok) throw new Error(url + " " + r.status); return r.json(); };
+const two = n => String(n).padStart(2, "0");
+const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+function fTime(t, withDay) {
+  if (!t) return "";
+  const d = new Date(t * 1000), today = new Date();
+  const time = `${two(d.getHours())}:${two(d.getMinutes())}:${two(d.getSeconds())}`;
+  return withDay || d.toDateString() !== today.toDateString() ? `${d.getDate()} ${MONTHS[d.getMonth()]} ${time}` : time;
+}
+const shortFolder = c => c ? c.replace(/\/+$/, "").split(/[\\/]/).pop() || c : "unknown folder";
+const maskedTags = m => Object.entries(m || {}).map(([k, n]) => `<span class="tag">${esc(k)} ${n}</span>`).join("");
+const STATUS_LABELS = { in_progress: "in progress", done: "done", error: "error" };
+const statusBadge = s => `<span class="badge ${s === "in_progress" ? "running" : s === "error" ? "error" : "done"}">${esc(STATUS_LABELS[s] || s)}</span>`;
+// writes the HTML only if it changed and keeps the scroll position
+function setHtml(el, html) {
+  if (el._h === html) return false;
+  const y = el.scrollTop; el.innerHTML = html; el.scrollTop = y; el._h = html; return true;
+}
+
+// ---- folder filter (applies to sessions, live detections, statistics and summary)
+let folderFilter = "";
+const qFolder = sep => folderFilter ? sep + "folder=" + encodeURIComponent(folderFilter) : "";
+let knownFolders = [];
+function drawFolderFilter() {
+  document.querySelectorAll(".filter-note").forEach(n => n.textContent = folderFilter ? "· only folder " + shortFolder(folderFilter) : "");
+  drawTree();
+}
+async function loadFolders() { try { knownFolders = await j("/api/folders"); } catch (e) {} drawFolderFilter(); }
+function chooseFolderFilter(c) {
+  folderFilter = c;   // "" = all
+  selSession = selTurn = selStep = null; turn = null;
+  detections = []; lastDetection = 0; firstLoad = true; seenVersion = null;
+  drawFolderFilter(); refresh();
+}
+
+// ---- selection state: session > turn > step
+let sessions = [], turns = [], turn = null, selSession = null, selTurn = null, selStep = null;
+let seenVersion = null, busy = false, redo = false;
+const EXPIRY_DAYS = () => $("retention_days").value || 7;
+
+// what a step carries: on the way out your question or a tool result, on the way back a tool to use or the final answer
+const describeOutbound = c => c === "tool_result" ? "a tool result" : c === "user_message" ? "your question" : stepName(c || "...");
+function describeInbound(r) {
+  if (!r || r === "...") return "...";
+  const parts = r.split(" + "), tools = parts.filter(x => x !== "text");
+  const times = new Map(); for (const x of tools) times.set(x, (times.get(x) || 0) + 1);
+  return tools.length ? "Claude uses " + stepName([...times].map(([x, n]) => n > 1 ? `${x} ×${n}` : x).join(", ")) : parts.includes("text") ? "final answer" : stepName(r);
+}
+// pasted text arrives wrapped in <pasted_content id="...">: I remove the tags, the user's text remains
+const readableQuestion = d => (d || "").replace(/<\/?pasted_content\b[^>]*>/g, " ").replace(/\s+/g, " ").trim() || "(no text)";
+const stepName = t => esc(t).replace(/mcp__(.+?)__(\w+)/g, (_, srv, action) => connectorName(srv, action));
+function drawTree() {
+  // folder list (known from the history, the connected folders, the loaded sessions)
+  const folders = new Set();
+  for (const c of knownFolders) if (c.folder) folders.add(c.folder);
+  for (const c of (claudeCfg?.folders || [])) folders.add(c.folder);
+  if (folderFilter) folders.add(folderFilter);
+  for (const x of sessions) if (x.folder) folders.add(x.folder);
+  const sc = $("folderSelect");
+  const optHtml = (folders.size > 1 || folderFilter ? `<option value="">all</option>` : "") + [...folders].map(c => `<option value="${esc(c)}" title="${esc(c)}">${esc(shortFolder(c))}</option>`).join("");
+  if (sc._h !== optHtml) { sc.innerHTML = optHtml; sc._h = optHtml; }
+  if (sc.value !== folderFilter) sc.value = folderFilter;
+  const pl = (n, u, p) => n + " " + (n === 1 ? u : p);
+  const shortTime = t => { if (!t) return ""; const d = new Date(t * 1000); return `${two(d.getHours())}:${two(d.getMinutes())}`; };
+  const day = t => { if (!t) return ""; const d = new Date(t * 1000); return `${d.getDate()} ${MONTHS[d.getMonth()]}`; };
+  const sorted = [...sessions].sort((a, b) => (b.started_at || 0) - (a.started_at || 0));
+  setHtml($("colSessions"), sorted.length ? sorted.map(x => `<div class="item ${x.id === selSession ? "sel" : ""}" data-k="s" data-id="${esc(x.id)}" title="${esc(String(x.id).slice(0, 8))}"><span class="t">${shortTime(x.started_at)} · ${day(x.started_at)}</span><small>${pl(x.n_entities || 0, "item", "items")}</small></div>`).join("")
+    : `<div class="empty">No sessions</div>`);
+  setHtml($("colTurns"), !selSession ? `<div class="empty">Choose a session</div>` : turns.length ? turns.map(t => `<div class="item ${t.id === selTurn ? "sel" : ""}" data-k="t" data-id="${t.id}"><small>${fTime(t.started_at)}</small><span class="t">${esc(readableQuestion(t.question))}</span>${t.status === "in_progress" ? statusBadge(t.status) : ""}</div>`).join("")
+    : `<div class="empty">No questions</div>`);
+  const ps = turn && turn.id === selTurn ? turn.steps : [];
+  setHtml($("colSteps"), !selTurn ? `<div class="empty">Choose a question</div>` : ps.length ? ps.map((p, i) => `<div class="item ${p.id === selStep ? "sel" : ""}" data-k="p" data-id="${p.id}"><span class="n">${i + 1}</span><span class="t">${describeOutbound(p.asks)} → ${describeInbound(p.answers)}</span><small>${fTime(p.ts)}</small></div>`).join("")
+    : `<div class="empty">No steps</div>`);
+}
+function drawTurn() {
+  const t = turn;
+  $("stepView").style.display = t ? "" : "none";
+  if (!t) return;
+  for (const k of Object.keys(placeholderOf)) delete placeholderOf[k];
+  for (const e of t.entities) for (const v of [e.value, ...(e.variants || [])]) if (v) placeholderOf[v] = e.placeholder;
+}
+
+let seenStep = null;
+async function openStep(id) {
+  if (id === null || id === undefined) { exchange = {}; seenStep = null; $("left").innerHTML = $("right").innerHTML = ""; return; }
+  const changed = id !== selStep;
+  selStep = id;
+  const fresh = await j("/api/step/" + id);
+  $("colSteps").querySelectorAll('[data-k="p"]').forEach(el => el.classList.toggle("sel", Number(el.dataset.id) === id));
+  $("exchangeTime").textContent = fresh.ts ? "step at " + fTime(fresh.ts) : "";
+  const signature = JSON.stringify(fresh);
+  if (!changed && signature === seenStep) return;      // nothing to redraw
+  seenStep = signature; exchange = fresh;
+  if (changed) $("left").scrollTop = $("right").scrollTop = 0;
+  drawExchange();
+}
+
+// ---- load everything in order, respecting the selection (or following the latest)
+async function reload() {
+  if (busy) { redo = true; return; }
+  busy = true;
+  try {
+    do {
+      redo = false;
+      const follow = $("follow").checked;
+      sessions = await j("/api/sessions" + qFolder("?"));
+      if (follow && sessions.length) selSession = sessions.reduce((a, b) => (b.ended_at || 0) > (a.ended_at || 0) ? b : a).id;
+      else if (!sessions.some(s => s.id === selSession)) selSession = sessions.length ? sessions[0].id : null;
+      turns = selSession ? await j("/api/turns?session=" + encodeURIComponent(selSession)) : [];
+      if (follow && turns.length) selTurn = turns[0].id;
+      else if (!turns.some(t => t.id === selTurn)) selTurn = turns.length ? turns[0].id : null;
+      turn = selTurn !== null ? await j("/api/turn/" + selTurn) : null;
+      if (turn) {
+        // green only for the data hidden in THIS turn: with the items switched off there is no green,
+        // even if the mapping table already holds the same value from other tests
+        // with the texts merged into the same placeholder: "Bellini" is hidden as "Marco Bellini"
+        realValues = [...new Set(turn.entities.flatMap(e => [e.value, ...(e.variants || [])]).filter(Boolean))].sort((a, b) => b.length - a.length);
+        const ids = turn.steps.map(p => p.id);
+        if (follow && ids.length) selStep = ids[ids.length - 1];
+        else if (!ids.includes(selStep)) selStep = ids.length ? ids[0] : null;
+      } else { selStep = null; realValues = []; }
+      drawTurn();
+      drawTree();
+      loadRecap();
+      await openStep(selStep);
+    } while (redo);
+  } finally { busy = false; }
+}
+
+// click: choosing by hand switches off "follow the latest"
+function choose(session, t, step) {
+  $("follow").checked = false;
+  if (session !== undefined && session !== selSession) { selSession = session; selTurn = null; selStep = null; }
+  if (t !== undefined && t !== selTurn) { selTurn = t; selStep = null; }
+  if (step !== undefined) selStep = step;
+  reload();
+}
+$("columns").onclick = e => {
+  const v = e.target.closest("[data-k]"); if (!v) return;
+  if (v.dataset.k === "s") choose(v.dataset.id);
+  else if (v.dataset.k === "t") choose(undefined, Number(v.dataset.id));
+  else choose(undefined, undefined, Number(v.dataset.id));
+};
+$("folderSelect").onchange = e => { if (e.target.value !== folderFilter) chooseFolderFilter(e.target.value); };
+$("recap").onclick = e => { const v = e.target.closest("tr[data-id]"); if (v) choose(undefined, Number(v.dataset.id)); };
+$("follow").onchange = () => { if ($("follow").checked) reload(); };
+
+// ?step=N opens that step: find the turn that contains it
+async function findStep(n) {
+  for (const s of await j("/api/sessions")) {
+    for (const t of (await j("/api/turns?session=" + encodeURIComponent(s.id))).slice(0, 40)) {
+      if ((await j("/api/turn/" + t.id)).steps.some(p => p.id === n)) { if (folderFilter && s.folder !== folderFilter) folderFilter = ""; selSession = s.id; selTurn = t.id; selStep = n; return true; }
+    }
+  }
+  return false;
+}
+
+// ---- live detections
+let detections = [], lastDetection = 0, firstLoad = true, toHighlight = new Set();
+async function loadDetections() {
+  const fresh = await j("/api/detections?limit=100" + (lastDetection ? "&after=" + lastDetection : "") + qFolder("&"));
+  if (fresh.length) {
+    if (!firstLoad) { fresh.forEach(r => toHighlight.add(r.id)); markNewDetections(fresh.length); }
+    detections = fresh.concat(detections).slice(0, 300);
+    lastDetection = Math.max(lastDetection, ...fresh.map(r => r.id));
+  }
+  firstLoad = false;
+  drawFeed();
+}
+function drawFeed() {
+  const list = detections.filter(r => !$("onlyNew").checked || r.new);
+  const html = list.length ? "<table><tr><th>Time</th><th>Type</th><th>Real value</th><th>Placeholder</th><th></th></tr>" +
+    list.map(r => `<tr data-s="${esc(r.session)}" data-t="${r.turn}" class="${toHighlight.has(r.id) ? "new" : ""}"><td>${fTime(r.ts)}</td><td>${esc(r.type)}</td>
+      <td>${r.value == null ? `<span class="empty">no longer in the table</span>` : esc(r.value)}</td><td><mark class="seg">${esc(r.placeholder)}</mark></td>
+      <td>${r.new ? `<span class="badge new">new</span>` : ""}</td></tr>`).join("") + "</table>"
+    : `<div class="empty" style="padding:10px">${detections.length ? "No new items." : "No data found yet."}</div>`;
+  setHtml($("feed"), html);
+  toHighlight = new Set();
+}
+$("feed").onclick = e => { const tr = e.target.closest("tr[data-t]"); if (tr) { showTab("conversations"); choose(tr.dataset.s, Number(tr.dataset.t)); } };
+$("onlyNew").onchange = drawFeed;
+
+// ---- statistics
+let period = "today";
+function statsRange() {
+  const dayStart = d => { d = new Date(d); d.setHours(0, 0, 0, 0); return d; };
+  const today = dayStart(new Date()), nextDay = d => new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1);
+  let since = today, until = nextDay(today);
+  if (period === "7") since = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 6);
+  else if (period === "30") since = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 29);
+  else if (period === "range") {
+    if ($("dateFrom").value) since = new Date($("dateFrom").value + "T00:00:00");
+    if ($("dateTo").value) until = nextDay(new Date($("dateTo").value + "T00:00:00"));
+  }
+  return { since, until };
+}
+const ymd = d => `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`;
+function typeBars(byType) {
+  const v = Object.entries(byType).sort((a, b) => b[1] - a[1]), max = Math.max(1, ...v.map(x => x[1]));
+  return v.length ? `<div class="bars">${v.map(([k, n]) => `<div class="r"><span>${esc(k)}</span><div class="b"><i style="width:${n / max * 100}%"></i></div><b>${n}</b></div>`).join("")}</div>` : `<div class="empty">no data</div>`;
+}
+function dayBars(byDay, since, until) {
+  const m = {}; byDay.forEach(g => m[g.day] = g);
+  const days = [];
+  for (let d = new Date(since), n = 0; d < until && n < 90; d = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1), n++) days.push(ymd(d));
+  if (!days.length) return "";
+  const max = Math.max(1, ...days.map(g => Math.max(m[g]?.turns || 0, m[g]?.entities || 0)));
+  const long = days.length > 14;
+  return `<div class="days">${days.map(g => `<div class="g" title="${g}: ${m[g]?.turns || 0} turns, ${m[g]?.entities || 0} items"><i class="t" style="height:${(m[g]?.turns || 0) / max * 100}%"></i><i class="e" style="height:${(m[g]?.entities || 0) / max * 100}%"></i></div>`).join("")}</div>
+    <div class="axis">${days.map((g, i) => `<span>${!long || i % 7 === 0 ? g.slice(8) + "/" + g.slice(5, 7) : ""}</span>`).join("")}</div>`;
+}
+async function loadStatistics() {
+  const { since, until } = statsRange();
+  const st = await j(`/api/statistics?since=${Math.floor(since / 1000)}&until=${Math.floor(until / 1000)}` + qFolder("&"));
+  setHtml($("statistics"), `<div class="tiles">
+      <div class="tile"><b>${st.turns}</b><span>questions (turns)</span></div>
+      <div class="tile"><b>${st.sessions}</b><span>conversations (sessions)</span></div>
+      <div class="tile"><b>${(st.avg_per_turn ?? 0).toLocaleString("en-GB", { maximumFractionDigits: 1 })}</b><span>personal data items per turn (average)</span></div>
+      <div class="tile"><b>${st.distinct_entities}</b><span>items hidden (each conversation counts separately)</span></div></div>
+    <div class="stat2"><div><h2>By data type</h2>${typeBars(st.by_type || {})}</div>
+      <div><h2>By day <span class="leg"><i style="background:var(--ink)"></i>turns<i style="background:var(--mag)"></i>detections</span></h2>${dayBars(st.by_day || [], since, until)}</div></div>
+    <h2 style="margin-top:14px">Most frequent data</h2>
+    <p class="note" style="margin:-6px 0 10px">Each conversation has its own mapping table and the numbering restarts from 1: the same <code>PERSON_1</code> in two conversations can be two different people, and the same person can have different numbers. So Anthropic cannot link conversations to each other from the placeholder. Here you see them merged by real value (only values still in the table).</p>
+    ${(st.top || []).length ? "<table><tr><th>Real value</th><th>Type</th><th>Conversations</th><th>Turns</th><th>Placeholders used</th></tr>" + st.top.map(t =>
+      `<tr><td>${esc(t.value)}</td><td>${esc(t.type)}</td><td>${t.conversations}</td><td>${t.turns}</td><td>${[...new Set(t.placeholders)].sort((x, y) => x.localeCompare(y, "en", { numeric: true })).map(s => `<mark class="seg">${esc(s)}</mark>`).join(" ")}</td></tr>`).join("") + "</table>" : `<div class="empty">no data</div>`}`);
+}
+$("selPeriod").onclick = e => {
+  if (!e.target.dataset.v) return;
+  period = e.target.dataset.v;
+  $("selPeriod").querySelectorAll("button").forEach(b => b.classList.toggle("sel", b === e.target));
+  $("range").style.display = period === "range" ? "" : "none";
+  loadStatistics();
+};
+{ const o = new Date(); $("dateTo").value = ymd(o); $("dateFrom").value = ymd(new Date(o.getFullYear(), o.getMonth(), o.getDate() - 6)); }
+$("dateFrom").onchange = $("dateTo").onchange = loadStatistics;
+
+for (const [group, key] of [["selDirection", "direction"], ["selView", "mode"]]) {
+  $(group).onclick = e => {
+    if (!e.target.dataset.v) return;
+    view[key] = e.target.dataset.v;
+    $(group).querySelectorAll("button").forEach(b => b.classList.toggle("sel", b === e.target));
+    $("left").scrollTop = $("right").scrollTop = 0;
+    drawExchange();
+  };
+}
+$("allMessages").onchange = drawExchange;
+
+// ---- connection with Claude Code: all the connected folders, each on its own
+let claudeCfg = null, cfgManual = false;
+async function cfgCall(path, body) {
+  const r = await fetch("/api/claude-config/" + path, { method:"POST", headers:{"content-type":"application/json"}, body: JSON.stringify(body) });
+  const d = await r.json();
+  $("configError").innerHTML = r.ok ? "" : `<div class="error">${esc(d.error || "Something went wrong.")}</div>`;
+  if (d.claude_config) drawConfig(d.claude_config);
+  return d;
+}
+const fileName = c => shortFolder(c);
+function folderRow(st, isGlobal, withRemove) {
+  const where = isGlobal ? "user" : st.folder;
+  const ok = st.configured, odd = !st.valid_json || st.problems.some(p => /does not exist/.test(p));
+  const status = ok ? `<span class="status">connected</span>` : `<span class="status no">${odd ? "needs checking" : "not connected yet"}</span>`;
+  const notes = !ok && st.problems.length ? `<div class="note" style="margin-top:3px">${esc(st.problems[0])}</div>` : "";
+  const button = withRemove && !isGlobal ? `<button class="sec" data-remove="${esc(st.folder)}">Disconnect</button>`
+    : ok ? `<button class="danger" data-deactivate="${esc(where)}">Disconnect</button>` : "";
+  return `<div class="folder-row${odd ? " problem" : ""}"><div class="name"><b>${isGlobal ? "All folders on this computer" : esc(fileName(st.folder))}</b>${isGlobal ? esc(st.file) : esc(st.folder)}${notes}</div>${status}${button}</div>`;
+}
+function drawConfig(c) {
+  claudeCfg = c;
+  const ok = c.configured, everywhere = c.everywhere, which = c.folders.filter(x => x.configured);
+  $("folderList").innerHTML = (everywhere || c.folders.length ? `<h3 style="margin:10px 0 4px;font-size:14px">Already connected</h3>` : "")
+    + (everywhere ? folderRow(c.global, true, false) : "") + c.folders.map(x => folderRow(x, false, true)).join("");
+  $("configProblems").innerHTML = !c.certificate_exists ? `<ul class="problems"><li>The certificate does not exist yet: it is created the first time the gateway starts, wait a few seconds.</li></ul>` : "";
+  $("config").style.display = (!ok || cfgManual) ? "flex" : "none";   // closes only when everything is fine
+  $("closeConfig").style.display = ok ? "" : "none";
+  const where = [...(everywhere ? [c.global] : []), ...which];
+  $("configRow").innerHTML = where.length
+    ? (everywhere ? `<div class="notice" style="margin:0 0 8px"><b>Active in all folders:</b> every Claude Code session on this computer goes through the gateway.</div>` : "") + where.map(x => folderRow(x, x === c.global, false)).join("")
+    : `<p class="note" style="margin:0 0 6px">No folder connected.</p>`;
+}
+function drawIndicator(c, last) {
+  const el = $("indicator");
+  if (!c.configured) { el.textContent = "Claude Code: not configured"; el.className = "indicator no"; }
+  else if (last) {
+    el.textContent = "Claude Code connected · last call " + new Date(last * 1000).toLocaleTimeString("en-GB", { hour:"2-digit", minute:"2-digit" });
+    el.className = "indicator ok";
+  } else { el.textContent = "Claude Code: configured, no call yet"; el.className = "indicator waiting"; }
+}
+function chosenScope() { return document.querySelector('input[name="scopeChoice"]:checked').value; }
+document.querySelectorAll('input[name="scopeChoice"]').forEach(r => r.onchange = () => {
+  const g = chosenScope() === "user";
+  $("pathRow").style.display = g ? "none" : ""; $("globalNotice").style.display = g ? "" : "none";
+  $("configError").innerHTML = ""; $("copied").textContent = "";
+});
+async function connect() {
+  if (chosenScope() === "user") {
+    $("configError").innerHTML = ""; $("copied").textContent = "";
+    const r = await cfgCall("apply", { scope: "user" });
+    if (r.ok) $("copied").textContent = "done: Claude Code goes through the gateway in all folders";
+    return;
+  }
+  const text = $("claudeFolder").value.trim();
+  if (!text) { $("configError").innerHTML = `<div class="error">Choose a folder with "Browse..." or type the path.</div>`; return; }
+  $("configError").innerHTML = ""; $("copied").textContent = "";
+  const d = await cfgCall("folders", { action: "add", folder: text });
+  if (!d.ok) return;
+  for (const x of claudeCfg.folders.filter(x => !x.configured && x.valid_json)) {
+    const r = await cfgCall("apply", { scope: "folder", folder: x.folder });
+    if (!r.ok) return;
+  }
+  $("claudeFolder").value = "";
+  $("copied").textContent = "done: the folder is connected";
+}
+$("configureBtn").onclick = connect;
+$("claudeFolder").addEventListener("keydown", e => { if (e.key === "Enter") connect(); });
+$("chooseFolder").onclick = async () => {
+  const b = $("chooseFolder"); b.disabled = true; $("configError").innerHTML = "";
+  $("copied").textContent = "the window for choosing the folder has opened (if you cannot see it, it is behind the browser)";
+  try {
+    const d = await (await fetch("/api/choose-folder", { method:"POST" })).json();
+    $("copied").textContent = "";
+    if (d.ok) $("claudeFolder").value = d.folder;
+    else if (!d.cancelled) $("configError").innerHTML = `<div class="error">${esc(d.error || "I cannot open the window: type the path.")}</div>`;
+  } finally { b.disabled = false; }
+};
+document.addEventListener("click", async e => {
+  const dis = e.target.closest("[data-deactivate]"), rem = e.target.closest("[data-remove]");
+  if (dis) {
+    const where = dis.dataset.deactivate;
+    const text = where === "user" ? "Disconnect all folders? Claude Code will go back to talking directly to Anthropic, without protection." : `Disconnect ${where}? In that folder Claude Code will go back to talking directly to Anthropic, without protection.`;
+    if (!confirm(text)) return;
+    await cfgCall("remove", where === "user" ? { scope: "user" } : { scope: "folder", folder: where });
+  } else if (rem) {
+    if (!confirm(`Disconnect ${rem.dataset.remove}? In that folder Claude Code will go back to talking directly to Anthropic, without protection.`)) return;
+    await cfgCall("folders", { action: "remove", folder: rem.dataset.remove });
+  }
+});
+$("openConfig").onclick = () => { cfgManual = true; $("config").style.display = "flex"; };
+$("closeConfig").onclick = () => { cfgManual = false; $("config").style.display = "none"; };
+
+async function refresh() {
+  const s = await (await fetch("/api/state")).json();
+  const c = s.config;
+  $("pill").textContent = c.enabled ? "ON" : "OFF";
+  $("pill").className = "pill " + (c.enabled ? "on" : "off");
+  $("enabled").checked = c.enabled;
+  drawConfig(s.claude_config); drawIndicator(s.claude_config, s.last_call);
+  drawEngine(s.engine);
+  $("key").textContent = s.own_key ? "key to Anthropic: the gateway's" : "key to Anthropic: the client's";
+  if (!loaded) {
+    $("entities").innerHTML = Object.entries(s.labels).map(([k, e]) =>
+      `<label class="ent"><input type="checkbox" data-k="${k}" ${c.entities[k] ? "checked" : ""}> ${e.description} <small class="seg">${e.name}</small></label>`).join("");
+    $("threshold").value = c.threshold; $("thresholdV").textContent = $("thresholdV2").textContent = c.threshold;
+    $("never").value = c.never_mask.join("\n"); $("always").value = c.always_mask.join("\n");
+    $("retention_days").value = c.retention_days ?? 7;
+    $("mask_system").checked = c.mask_system; $("scan_reminders").checked = c.scan_reminders;
+    loaded = true;
+  }
+  const neverLower = new Set((s.config.never_mask || []).map(m => m.toLowerCase()));   // disabled: not highlighted
+  // realValues now follows the chosen turn (see reload)
+  if (s.version !== seenVersion) {   // the archive reloads only when it changes
+    seenVersion = s.version;
+    await Promise.all([reload(), loadDetections(), loadStatistics(), loadFolders()]);
+  }
+  $("vault").innerHTML = "<tr><th>Placeholder</th><th>Real value</th><th>Type</th><th>Replacements</th></tr>" +
+    s.vault.map(v => `<tr><td><mark class="seg">${v.placeholder}</mark></td><td>${esc(v.value)}</td><td>${v.type}</td><td>${v.times}</td></tr>`).join("");
+  $("requestLog").innerHTML = "<tr><th>Time</th><th>Call</th><th>Model</th><th>Masked</th><th>Outcome</th><th>Seconds</th></tr>" +
+    s.log.map(r => `<tr><td>${r.time}</td><td><code>${r.path}</code></td><td>${r.model||""}</td><td>${Object.entries(r.masked||{}).map(([k,n]) => `<span class="tag">${k} ${n}</span>`).join("")}</td><td>${r.status ?? "..."}</td><td>${r.seconds ?? ""}</td></tr>`).join("");
+}
+
+function drawEngine(m) {
+  if (!m) return;
+  const timing = k => m.timings[k].avg_ms != null ? `average time ${m.timings[k].avg_ms} ms (${m.timings[k].analyses} analyses)` : "average time: no analysis yet";
+  document.querySelectorAll("input[name=engine]").forEach(r => { r.checked = r.value === m.selected; });
+  $("spacyStatus").textContent = "ready · " + timing("spacy") + (m.effective === "spacy" ? " · in use" : "");
+  const st = m.gliner, names = { not_installed: "not installed", not_loaded: "not loaded yet", loading: "loading", ready: "ready", error: "error" };
+  $("glinerStatus").innerHTML = `<b>${names[st] || st}</b>` + (st === "ready" ? " · " + timing("gliner") + (m.effective === "gliner" ? " · in use" : "") : "") +
+    (st === "loading" ? " · about 15 seconds the first time, meanwhile I use spaCy" : "") + (st === "error" ? " · " + esc(m.error || "") : "");
+  $("glinerHelp").innerHTML = st === "not_installed"
+    ? `<div class="notice">GLiNER is not installed. Close the gateway and restart it with <code>${esc(m.gliner_command)}</code>. Until it is ready the gateway uses spaCy.</div>` : "";
+}
+document.querySelectorAll("input[name=engine]").forEach(r => r.onchange = async () => {
+  await fetch("/api/config", { method:"POST", headers:{"content-type":"application/json"}, body: JSON.stringify({ engine: r.value }) });
+  refresh();
+});
+$("reset").onclick = async () => {
+  if (!confirm("Start from scratch? This clears history and archive, the mapping table, the analysis memory and the statistics. The configuration and the never/always lists remain. Conversations in progress lose the real names.")) return;
+  await fetch("/api/reset", { method:"POST" });
+  location.reload();
+};
+
+async function save(extra = {}) {
+  const entities = {};
+  document.querySelectorAll("#entities input").forEach(i => entities[i.dataset.k] = i.checked);
+  const body = { entities, threshold: parseFloat($("threshold").value), never_mask: $("never").value.split("\n"),
+                  always_mask: $("always").value.split("\n"), mask_system: $("mask_system").checked, scan_reminders: $("scan_reminders").checked, retention_days: parseInt($("retention_days").value) || 7, ...extra };
+  await fetch("/api/config", { method:"POST", headers:{"content-type":"application/json"}, body: JSON.stringify(body) });
+  $("saved").textContent = "saved " + new Date().toLocaleTimeString("en-GB");
+  refresh();
+}
+
+$("save").onclick = () => save();
+$("enabled").onchange = e => save({ enabled: e.target.checked });
+$("threshold").oninput = e => $("thresholdV").textContent = $("thresholdV2").textContent = e.target.value;
+$("clearVault").onclick = async () => { if (confirm("Clear the table? Conversations in progress lose the real names.")) { await fetch("/api/clear-vault", {method:"POST"}); refresh(); } };
+$("clearHistory").onclick = async () => {
+  if (!confirm("Clear the history? Sessions, turns, requests and statistics disappear. The mapping table remains.")) return;
+  await fetch("/api/clear-history", { method:"POST" });
+  detections = []; lastDetection = 0; firstLoad = true; seenVersion = null; refresh();
+};
+$("tryBtn").onclick = async () => {
+  await save();
+  const r = await (await fetch("/api/try", { method:"POST", headers:{"content-type":"application/json"}, body: JSON.stringify({ text: $("tryText").value }) })).json();
+  $("tryResult").innerHTML = highlight(r.result);
+  $("tryInfo").textContent = "engine: " + (r.engine === "gliner" ? "GLiNER2-PII" : "spaCy Italian") + " · " + r.ms + " ms" +
+    (r.selected_engine === "gliner" && r.engine !== "gliner" ? " (GLiNER is not ready yet: " + r.gliner_state + ")" : "");
+  $("tryTable").innerHTML = "<tr><th>Found</th><th>Type</th><th>Confidence</th><th>Outcome</th></tr>" +
+    r.entities.map(e => `<tr><td>${esc(e.value)}</td><td>${e.type}</td><td>${e.score}</td><td class="${e.outcome === "masked" ? "outcome-masked" : "outcome-other"}">${e.outcome}</td></tr>`).join("");
+};
+// ---- live: the gateway at work
+// Events arrive from /api/events within a few milliseconds: they are queued and shown
+// one at a time, each for at least ~600 ms. If the queue grows it speeds up.
+const TYPE_COLORS = { PERSON:"#d6246e", EMAIL:"#2f5ea8", PHONE:"#1f9d55", FISCAL_CODE:"#c26a00", VAT_NUMBER:"#c26a00",
+  IBAN:"#0f8a8a", CREDIT_CARD:"#0f8a8a", COMPANY:"#7a3fb5", BIRTH_DATE:"#c26a00", HEALTH_DATA:"#b3261e", SECRET:"#444", LOCATION:"#8a5a2b", CONFIDENTIAL:"#444" };
+const typeColor = ph => TYPE_COLORS[(ph || "").replace(/_\d+\*?$/, "")] || "#6b6b76";
+const live = { queue: [], main: null, phase: null, since: 0, timer: null, idle: null, requests: [], mask: [], reals: [], n: 0 };
+let minFirst = 600;
+
+function labelChip(a, b, ph, i) {
+  return `<span class="lbl" style="--c:${typeColor(ph)};--d:${i * 90}ms">${esc(a)}<i>&rarr;</i>${esc(b)}</span>`;
+}
+function cascade(pairs, reverse) {   // pairs: [{placeholder, value}]
+  const tot = pairs.length, vis = pairs.slice(0, 12);
+  $("cascade").innerHTML = vis.map((c, i) => reverse ? labelChip(c.placeholder, c.value || "?", c.placeholder, i) : labelChip(c.value || "?", c.placeholder, c.placeholder, i)).join("") +
+    (tot > vis.length ? `<span class="lbl others" style="--d:${vis.length * 90}ms">+${tot - vis.length} more</span>` : "");
+}
+function packet(n, direction, items, ms) {   // items: [{text, color}]
+  const pk = $("pk" + n), w = $("line" + n).clientWidth || 200;
+  pk.style.setProperty("--w", w + "px"); pk.style.setProperty("--dur", ms + "ms");
+  pk.innerHTML = items.slice(0, 2).map(v => `<span class="p" style="--c:${v.color || "#555"}">${esc(v.text)}</span>`).join("") +
+    (items.length > 2 ? `<span class="p" style="--c:#888">+${items.length - 2}</span>` : "");
+  pk.className = "pk"; void pk.offsetWidth; pk.className = "pk on " + direction;
+  stopCurrent(); $("line" + n).dataset.flow = direction;   // the current flows along the cable: right towards Anthropic, left on the way back
+}
+function stopCurrent() { for (const n of [1, 2]) delete $("line" + n).dataset.flow; }
+function hidePackets() { for (const n of [1, 2]) $("pk" + n).className = "pk"; stopCurrent(); }
+function sparks(n) {   // small sparks around the gateway: one per hidden item
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const gw = document.querySelector(".n-gw");
+  for (let i = 0; i < Math.min(n, 10); i++) setTimeout(() => {
+    const e = document.createElement("i"), side = Math.random() < .5 ? 0 : 100, ang = Math.random() * 2 * Math.PI, r = 24 + Math.random() * 30;
+    e.className = "spark"; e.style.left = (8 + Math.random() * 84) + "%"; e.style.top = side + "%";
+    e.style.setProperty("--dx", Math.round(Math.cos(ang) * r) + "px"); e.style.setProperty("--dy", Math.round((side ? 1 : -1) * Math.abs(Math.sin(ang)) * r + 2) + "px");
+    gw.appendChild(e); setTimeout(() => e.remove(), 800);
+  }, i * 110);
+}
+function setLabel(text, below, cls) {
+  const f = $("phase"); f.textContent = text; f.className = cls || "";
+  void f.offsetWidth; if (cls !== "waiting") f.classList.add("new");
+  $("below").textContent = below || "";
+}
+
+// ---- summary of the current session (the last one seen by the gateway)
+const duration = ms => ms == null ? "-" : ms < 1000 ? ms + " ms" : ms < 60000 ? (ms / 1000).toFixed(1) + " s" : Math.floor(ms / 60000) + " min " + Math.round(ms % 60000 / 1000) + " s";
+const DATA_NAMES = { PERSON: "People", LOCATION: "Locations", COMPANY: "Companies", BIRTH_DATE: "Birth dates", HEALTH_DATA: "Health data", SECRET: "Secrets and passwords",
+  EMAIL: "Emails", PHONE: "Phone numbers", FISCAL_CODE: "Fiscal codes", VAT_NUMBER: "VAT numbers", IBAN: "IBANs", CREDIT_CARD: "Payment cards",
+  ID_CARD: "ID cards", PASSPORT: "Passports", DRIVER_LICENSE: "Driver licences", IP: "IP addresses", URL: "Web addresses", DATE: "Dates", CONFIDENTIAL: "Confidential terms" };
+const ENGINE_NAMES = { spacy: "spaCy", gliner: "GLiNER" };
+const toolLabel = n => { const m = /^mcp__(.+?)__(.+)$/.exec(n); return m ? connectorName(m[1], m[2]) : TOOL_LABELS[n] ? `${TOOL_LABELS[n]} · ${n}` : n; };
+const tok = n => n ? Number(n).toLocaleString("en-GB") : "–";
+function drawRecap(r) {
+  const el = $("recap");
+  if (!r || !r.id) { setHtml(el, `<h3>Session summary</h3><div class="empty">As soon as you use Claude Code here, the summary of the chosen session will appear.</div>`); return; }
+  const sc = r.scan;
+  const plur = (n, a, b) => `<b>${n}</b> ${n === 1 ? a : b}`;
+  // with a question chosen, the top line and the labels talk about that question, not the whole session
+  const iSel = r.turns.findIndex(t => t.id === selTurn), tSel = r.turns[iSel];
+  let numbers = { n_tools: r.n_tools, tools: r.tools, n_detections: r.n_detections, detections_by_type: r.detections_by_type,
+    time: r.response_time_ms, scan: sc.total_ms, tin: r.tokens_in, tout: r.tokens_out };
+  if (tSel) {
+    const ps = r.steps.filter(p => p.turn === tSel.id), count = {};
+    for (const p of ps) for (const n of p.tools) count[n] = (count[n] || 0) + 1;
+    const sum = k => ps.reduce((a, p) => a + (p[k] || 0), 0);
+    numbers = { n_tools: Object.values(count).reduce((a, b) => a + b, 0),
+      tools: Object.entries(count).map(([name, times]) => ({ name, times })).sort((a, b) => b.times - a.times || a.name.localeCompare(b.name)),
+      n_detections: tSel.n_detections || 0, detections_by_type: tSel.detections_by_type || [], time: sum("duration_ms"), scan: sum("scan_ms"), tin: sum("tokens_in"), tout: sum("tokens_out") };
+  }
+  const tools = numbers.tools.map(t => `<span class="pill-n" title="${esc(t.name)}">${esc(toolLabel(t.name))} <b>&times;${t.times}</b></span>`).join("");
+  const types = numbers.detections_by_type.map(t => `<span class="pill-n mag">${esc(DATA_NAMES[t.type] || t.type)} <b>${t.n}</b></span>`).join("");
+  setHtml(el, `
+    <h3>Session summary <code>${esc(String(r.id).slice(0, 8))}</code></h3>
+    <div class="sub">Folder <b>${esc(shortFolder(r.folder))}</b> &middot; from ${fTime(r.started_at)} to ${fTime(r.ended_at)}</div>
+    <div class="line">${tSel ? `Question <b>${iSel + 1}</b> of ${r.n_turns}` : plur(r.n_turns, "question", "questions")} &middot; ${plur(numbers.n_tools, "tool called", "tools called")} &middot; ${plur(numbers.n_detections, "item hidden", "items hidden")} &middot; <b>${duration(numbers.time)}</b> of response &middot; <b>${duration(numbers.scan)}</b> of PII detection &middot; <b>${tok(numbers.tin)}</b> tokens in &middot; <b>${tok(numbers.tout)}</b> tokens out</div>
+    ${tools || types ? `<div class="pill-row">${tools}${types}</div>` : ""}`);
+}
+async function loadRecap() { try { drawRecap(selSession ? await j("/api/session-summary?session=" + encodeURIComponent(selSession)) : null); } catch (e) {} }
+function drawList5() {
+  const r = live.requests;
+  $("list5").innerHTML = r.length ? "<table><tr><th>Time</th><th>What it asks</th><th>Items hidden</th><th>Duration</th></tr>" + r.map(x =>
+    `<tr><td>${fTime(x.ts)}</td><td class="asks">${esc(x.asks || "...")}</td><td>${x.hidden ?? "..."}</td><td>${x.status === "error" ? `<span class="badge error">error</span>` : x.duration != null ? (x.duration / 1000).toFixed(1) + " s" : `<span class="badge running">in progress</span>`}</td></tr>`).join("") + "</table>" : "";
+}
+function arrived(ev) {
+  if (ev.phase === "secondary") return;   // service requests: not shown
+  let r = live.requests.find(x => x.id === ev.id);
+  if (!r) {
+    r = { id: ev.id, ts: ev.ts / 1000, asks: "", hidden: null, duration: null, status: "" };
+    live.requests.unshift(r); if (live.requests.length > 5) live.requests.pop();   // only the latest 5
+  }
+  if (ev.phase === "received") r.asks = ev.asks || "";
+  if (ev.phase === "masked") r.hidden = ev.total;
+  if (ev.phase === "delivered") r.duration = ev.duration;
+  if (ev.phase === "error") r.status = "error";
+  drawList5();
+  if (live.main === null) live.main = ev.id;   // parallel requests stay only in the list
+  if (ev.id !== live.main) return;
+  ev.t = performance.now(); live.queue.push(ev);
+  if (live.queue.length > 100) live.queue.shift();
+  clearTimeout(live.idle);
+  if (!live.timer) tick();
+}
+function tick() {
+  live.timer = null;
+  const now = performance.now(), elapsed = now - live.since, n = live.queue.length;
+  const delay = n ? now - live.queue[0].t : 0;
+  const minimum = (n > 6 || delay > 3000) ? 80 : (n > 3 || delay > 1800) ? 250 : 600;
+  if (!n) {
+    if (live.phase === "sent") { apply({ phase: "waiting" }); live.timer = setTimeout(tick, 100); }
+    else if (live.phase === "delivered" || live.phase === "error") live.idle = setTimeout(() => apply({ phase: "idle" }), 3500);
+    return;
+  }
+  if (elapsed < minimum) { live.timer = setTimeout(tick, minimum - elapsed); return; }
+  apply(live.queue.shift());
+  live.timer = setTimeout(tick, live.phase === "sent" ? 700 : 80);
+}
+function apply(ev) {
+  const c = $("live"); live.phase = ev.phase; live.since = performance.now();
+  const active = { received: "gw", analysis: "gw", masked: "gw", sent: "gw", waiting: "an", response: "an", restored: "gw", delivered: "cc", error: "", idle: "" };
+  c.dataset.active = active[ev.phase] ?? ""; c.dataset.phase = ev.phase;
+  if (ev.phase === "received") {
+    live.mask = []; live.reals = []; $("cascade").innerHTML = "";
+    setLabel("Receiving the message", [ev.asks, ev.model, ev.chars != null ? ev.chars + " characters" : ""].filter(Boolean).join(" · "));
+    packet(1, "right", [{ text: "your message" }], 1100);
+  } else if (ev.phase === "analysis") {
+    setLabel("Looking for personal data…", "names, emails, phone numbers, fiscal codes...");
+    hidePackets();
+  } else if (ev.phase === "masked") {
+    live.mask = ev.list || []; live.reals = live.mask;
+    const n = ev.total ?? live.mask.length;
+    setLabel(n ? `Hiding ${n} ${n === 1 ? "item" : "items"}` : "No personal data found",
+      n ? Object.entries(ev.by_type || {}).map(([k, v]) => `${k} ${v}`).join(" · ") : "the message goes out as it is");
+    cascade(live.mask, false); sparks(n); stopCurrent();
+  } else if (ev.phase === "sent") {
+    setLabel("Sending to Anthropic (without real data)", "only placeholders leave your computer");
+    packet(2, "right", live.mask.length ? live.mask.map(m => ({ text: m.placeholder, color: typeColor(m.placeholder) })) : [{ text: "text without data" }], 1100);
+  } else if (ev.phase === "waiting" || ev.phase === "response") {
+    const t = ev.phase === "response" ? [ev.tokens_out != null ? ev.tokens_out + " tokens" : "", ev.stop_reason ? "end: " + ev.stop_reason : ""].filter(Boolean).join(" · ") : "";
+    setLabel("Claude is answering…", t);
+    $("cascade").innerHTML = "";
+    if (ev.phase === "response") packet(2, "left", [{ text: "answer with placeholders" }], 1100); else hidePackets();
+  } else if (ev.phase === "restored") {
+    live.reals = ev.examples || [];
+    setLabel(ev.total ? `Putting the real data back (${ev.total})` : "Putting the real data back", ev.total ? "" : "there was nothing to put back in the answer");
+    cascade(live.reals, true); sparks(ev.total || live.reals.length); stopCurrent();
+  } else if (ev.phase === "delivered") {
+    setLabel("Delivered to Claude Code", ev.duration != null ? "in " + (ev.duration / 1000).toFixed(1) + " seconds" : "");
+    packet(1, "left", live.reals.length ? live.reals.map(m => ({ text: m.value || m.placeholder, color: typeColor(m.placeholder) })) : [{ text: "answer" }], 1100);
+    live.main = null;
+  } else if (ev.phase === "error") {
+    setLabel("Something went wrong", ev.message || "", "error");
+    hidePackets(); live.main = null;
+  } else {   // idle
+    setLabel("Waiting for a message from Claude…", "", "waiting");
+    $("cascade").innerHTML = ""; hidePackets();
+  }
+}
+
+// fake request with invented data (visible by opening the panel with ?demo=1: used for screenshots)
+function demo() {
+  const id = "demo" + (++live.n), e = (phase, extra) => arrived({ id, phase, ts: Date.now(), ...extra });
+  const el = [{ type: "PERSON", placeholder: "PERSON_1", value: "Mario Rossi", is_new: true },
+              { type: "EMAIL_ADDRESS", placeholder: "EMAIL_1", value: "mario.rossi@example.com", is_new: true },
+              { type: "IT_FISCAL_CODE", placeholder: "FISCAL_CODE_1", value: "RSSMRA80A01H501U", is_new: true }];
+  e("received", { session: "demo", asks: "user_message", model: "claude-sonnet", chars: 182 });
+  e("analysis");
+  e("masked", { total: 3, by_type: { PERSON: 1, EMAIL: 1, FISCAL_CODE: 1 }, list: el });
+  setTimeout(() => e("sent"), 10);
+  setTimeout(() => e("response", { stop_reason: "end_turn", tokens_in: 1200, tokens_out: 85 }), 3200);
+  setTimeout(() => e("restored", { total: 3, examples: el.map(x => ({ placeholder: x.placeholder, value: x.value })) }), 3210);
+  setTimeout(() => e("delivered", { duration: 3200 }), 3220);
+}
+
+function connectLive() {   // reconnects by itself if the gateway stops and restarts
+  const es = new EventSource("/api/events");
+  es.onopen = () => { $("linkStatus").textContent = "connected"; $("linkStatus").className = "link-status ok"; };
+  es.onmessage = m => { try { arrived(JSON.parse(m.data)); } catch (e) {} };
+  es.onerror = () => {
+    $("linkStatus").textContent = "reconnecting..."; $("linkStatus").className = "link-status";
+    if (es.readyState === 2) { es.close(); setTimeout(connectLive, 2000); }
+  };
+}
+connectLive();
+{
+  const q = new URLSearchParams(location.search);
+  if (q.get("demo") === "1") { demo(); setInterval(demo, 14000); }   // in a loop: always something to see
+}
+
+(async () => {
+  const n = new URLSearchParams(location.search).get("step");   // ?step=N opens that step
+  if (n) { $("follow").checked = false; try { await findStep(Number(n)); } catch (e) {} }
+  refresh(); setInterval(() => refresh().catch(() => {}), 2000);
+})();
+</script>
+</body>
+</html>

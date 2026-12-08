@@ -1,5 +1,5 @@
 .venv/
-dati/
+.claude-code-pii-gateway/
 __pycache__/
 config.json
 vault.json
