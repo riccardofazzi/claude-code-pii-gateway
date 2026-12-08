@@ -1,0 +1,9 @@
+.venv/
+dati/
+__pycache__/
+config.json
+vault.json
+*.log
+*.zip
+.DS_Store
+.claude/

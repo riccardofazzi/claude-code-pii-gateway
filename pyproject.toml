@@ -1,0 +1,22 @@
+[project]
+name = "gateway-privacy"
+version = "0.1.0"
+description = "Gateway privacy per Claude Code (local PII redaction proxy)"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn>=0.30",
+    "httpx>=0.27",
+    "presidio-analyzer>=2.2",
+    "spacy>=3.8,<3.9",
+    "it_core_news_md @ https://github.com/explosion/spacy-models/releases/download/it_core_news_md-3.8.0/it_core_news_md-3.8.0-py3-none-any.whl",
+    "mitmproxy>=11",
+]
+
+[project.optional-dependencies]
+gliner = [
+    "gliner2[local]>=2.2.0",
+]
+
+[tool.uv]
+package = false
