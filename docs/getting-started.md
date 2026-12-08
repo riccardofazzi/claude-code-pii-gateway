@@ -50,17 +50,17 @@ uv run --extra gliner pii-gateway   # same, with the GLiNER2-PII engine (optiona
 - `POST /api/reset`: clears history, vault, analysis cache, log and timings ("Reset data" button).
 
 The environment (`.venv`) is created by `uv` from `pyproject.toml`/`uv.lock`. Logs are in the data directory. The zip is built with `./scripts/build-zip.sh`.
-The gateway forwards the client's login: it works with a subscription, without an API key.
+The gateway forwards the client's authentication headers unchanged, so Claude Code keeps using the login it already has.
 (`UPSTREAM_API_KEY=sk-ant-...` is still possible if you want to use a Console key.)
 
-## From the CLI (tested 2026-12-03, Claude Code 2.1.335, subscription login)
+## From the CLI (tested 2026-12-03, Claude Code 2.1.335)
 
 ```
 ANTHROPIC_BASE_URL=http://127.0.0.1:8787 claude
 ```
 or `"env": {"ANTHROPIC_BASE_URL": "http://127.0.0.1:8787"}` in the project's `.claude/settings.json`.
 
-## From Claude Desktop, Code tab, with a subscription (tested 2026-12-03 by simulating Desktop)
+## From Claude Desktop, Code tab (tested 2026-12-03 by simulating Desktop)
 
 Desktop forces `ANTHROPIC_BASE_URL=https://api.anthropic.com` and ignores the project's one,
 but it respects the proxy. So traffic goes through mitmproxy, which opens only the traffic to

@@ -1,8 +1,10 @@
 # Claude Code PII Gateway
 
-**A local privacy gateway that sits between Claude Code and Anthropic.** Personal data (names, emails, phone numbers, fiscal codes, IBANs…) leaves your machine as placeholders like `PERSON_1` or `EMAIL_2`, and comes back as the real values in Claude's answers, in the files it writes and in the commands it runs.
+[![tests](https://github.com/riccardofazzi/claude-code-pii-gateway/actions/workflows/tests.yml/badge.svg)](https://github.com/riccardofazzi/claude-code-pii-gateway/actions/workflows/tests.yml)
 
-Works with a regular **Claude Pro / Max / Team subscription** and with **Claude Desktop**. No API key, no cloud service, nothing to change in your workflow.
+**Keep personal data out of the prompts your coding agent sends to the cloud.** A local gateway between Claude Code and Anthropic: names, emails, phone numbers, fiscal codes and IBANs leave your machine as placeholders like `PERSON_1` or `EMAIL_2`, and come back as the real values in Claude's answers, in the files it writes and in the commands it runs.
+
+Built for teams that handle customer data under GDPR: detection runs on your machine (Presidio with spaCy or GLiNER2), the real values never leave it, and every request can be inspected side by side in a local panel.
 
 ![Live flow: the gateway masks personal data on the way out and restores it on the way back](docs/screenshots/live-flow.gif)
 
@@ -16,10 +18,10 @@ The existing options did not fit:
 
 | Approach | Problem |
 |---|---|
-| API gateways (LiteLLM + Presidio, Kong, Portkey, Bedrock Guardrails…) | Need a pay-per-token **API key** and `ANTHROPIC_BASE_URL`. A subscription login won't work, and **Claude Desktop ignores** a custom base URL. |
+| API-side gateways (LiteLLM + Presidio, Kong, Portkey, Bedrock Guardrails…) | Sit behind a custom `ANTHROPIC_BASE_URL`. Claude Desktop ignores it, and most of them mask the outgoing prompt but don't put the real values back into tool calls. |
 | Claude Code hooks / plugins | A hook can **block** a prompt but cannot **rewrite** it. Tools that redact files don't touch what you type, and nothing puts the real values back in the answers. |
 
-This gateway works at the HTTP layer. It forwards the client's own login headers untouched, so it works with whatever plan Claude Code is signed in with. It also intercepts Desktop through a scoped HTTPS proxy.
+This gateway works at the HTTP layer, in front of Claude Code's own client. It forwards the client's authentication headers untouched and also covers Claude Desktop through a proxy scoped to `api.anthropic.com`.
 
 ## What it does
 
@@ -30,6 +32,7 @@ This gateway works at the HTTP layer. It forwards the client's own login headers
 - **Keeps placeholders consistent within a conversation.** The same value always maps to the same placeholder, matching is case-insensitive, and a surname alone resolves to the full name it belongs to (when that is unambiguous).
 - **Unlinkable across conversations.** Each Claude Code session has its own vault and the numbering restarts at 1. `PERSON_1` in two chats can be two different people, so Anthropic cannot join conversations through the placeholders.
 - **Stays local.** The real values live only in a local vault that expires after N days (default 7). The SQLite history stores placeholders only.
+- **No change to how you sign in.** It runs in front of the official Claude Code client and passes its credentials through as they are, so it works with the same login you already use, in the CLI and in Claude Desktop.
 
 ![Claude asks to write a file: Anthropic's response contains placeholders, Claude Code receives the real data](docs/screenshots/tool-call-restored.png)
 
@@ -61,9 +64,20 @@ Built on [Microsoft Presidio](https://github.com/microsoft/presidio), with a cho
 | Engine | Strengths | Cost on CPU |
 |---|---|---|
 | **spaCy** `it_core_news_md` (default) | light, fast | a few ms per text |
-| **[GLiNER2-PII](https://huggingface.co/fastino/gliner2-privacy-filter-PII-multi)** multilingual (optional) | far fewer false positives, handles English and street addresses, adds dates of birth, health data and secrets (passwords, API keys) | ~100 ms to 1 s per text |
+| **[GLiNER2-PII](https://huggingface.co/fastino/gliner2-privacy-filter-PII-multi)** multilingual (optional) | multilingual: steady on English and Italian, handles street addresses, adds dates of birth, health data and secrets (passwords, API keys) | ~50 ms per short text, up to ~1 s on long ones |
 
 Structured identifiers are matched by pattern **and checksum-validated**, whichever engine is selected: Italian *codice fiscale*, *partita IVA*, IBAN, credit cards and emails. Phone numbers use a custom Italian recognizer that relies on context, so an invoice or order number is not mistaken for a phone. You choose which categories to mask, and you can add "never mask" and "always mask" lists for project names or customer codes.
+
+### Evaluation
+
+Both engines measured through the gateway's real detection path, default configuration, on 164 synthetic texts (82 Italian, 82 English: client emails, CSV rows, tickets, logs, code snippets, with hard negatives such as invoice and order numbers) and 400 gold spans. Overlap match, micro-averaged:
+
+| Engine | Precision | Recall | F1 | F1 Italian | F1 English | Latency per text |
+|---|---|---|---|---|---|---|
+| spaCy `it_core_news_md` | 0.900 | 0.789 | 0.841 | 0.921 | 0.746 | ~2 ms |
+| GLiNER2-PII | 0.883 | 0.951 | 0.916 | 0.915 | 0.916 | ~50 ms |
+
+The Italian spaCy model is as good as GLiNER on Italian text but misses about a third of the entities in English; GLiNER is steady across both languages at roughly 25x the latency. With every category switched on (locations, dates of birth, health data, secrets), GLiNER reaches F1 0.948 against 0.719 for spaCy. Dataset generator, per-type tables, error analysis and limitations are in [docs/evaluation.md](docs/evaluation.md); reproduce with `uv run --extra gliner python benchmarks/run.py`.
 
 ### Engineering notes
 
@@ -122,6 +136,14 @@ Masking removes information. If the place names are masked, Claude cannot answer
 - Tax codes and VAT numbers are recognised only when their check digit is valid.
 - Built for Italian teams first, which is why it ships Italian-specific recognisers (fiscal code, VAT number, phone formats) and defaults to the Italian spaCy model. The Windows launcher has not been tested yet.
 
+## Tests
+
+```bash
+uv run --group dev pytest -q
+```
+
+53 tests, no network and no GPU: masking of Italian and English text, placeholder consistency within a session, restore in plain responses and inside tool calls, placeholders split across two SSE deltas or across `input_json_delta` chunks, the upstream SSE stream cut at arbitrary byte offsets (mid-line, mid-event, CRLF), a full mask, respond and restore round trip, and API smoke tests. They run on every push in GitHub Actions.
+
 ## Project layout
 
 | Path | Role |
@@ -138,8 +160,11 @@ Masking removes information. If the place names are masked, Claude cannot answer
 | `src/pii_gateway/__main__.py` | `pii-gateway` entry point: starts and stops the gateway and the proxy |
 | `src/pii_gateway/static/panel.html` | the web panel |
 | `launchers/` | double-click launchers for macOS and Windows |
+| `tests/` | pytest suite (masking, restore, streaming, API) |
+| `benchmarks/` | dataset generator, evaluation script and results |
 | `scripts/build-zip.sh` | builds the distributable zip |
 | [`docs/how-it-works.md`](docs/how-it-works.md) | detailed design notes |
+| [`docs/evaluation.md`](docs/evaluation.md) | benchmark method, results and error analysis |
 | [`docs/getting-started.md`](docs/getting-started.md) | user guide for non-technical users |
 
 ## License

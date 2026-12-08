@@ -12,8 +12,8 @@ Anthropic only receives placeholders; the user always sees and gets the real dat
 
 ## Why it is different from the alternatives
 
-- It works with a Claude **subscription** (Pro/Max/Team) and from **Claude Desktop**, without an API key: it forwards the client's own login to Anthropic unchanged.
-- The alternatives on the market all need a pay-per-token API key and `ANTHROPIC_BASE_URL`, which Desktop ignores:
+- It sits in front of the official Claude Code client and covers **Claude Desktop** too: it forwards the client's own authentication headers to Anthropic unchanged.
+- API-side gateways rely on a custom `ANTHROPIC_BASE_URL`, which Desktop ignores, and usually don't restore values inside tool calls:
   - gateways such as LiteLLM + Presidio, Kong, Portkey, WSO2;
   - Bedrock Guardrails.
 - Claude Code plugins and hooks are not enough, because a hook can **block** the user's message but cannot **rewrite** it:
