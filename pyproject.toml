@@ -1,7 +1,7 @@
 [project]
-name = "gateway-privacy"
+name = "claude-code-pii-gateway"
 version = "0.1.0"
-description = "Gateway privacy per Claude Code (local PII redaction proxy)"
+description = "Local PII redaction gateway for Claude Code"
 requires-python = ">=3.12,<3.13"
 dependencies = [
     "fastapi>=0.115",

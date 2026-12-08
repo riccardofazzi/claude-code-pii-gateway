@@ -334,6 +334,38 @@ wheels = [
 ]
 
 [[package]]
+name = "claude-code-pii-gateway"
+version = "0.1.0"
+source = { virtual = "." }
+dependencies = [
+    { name = "fastapi" },
+    { name = "httpx" },
+    { name = "it-core-news-md" },
+    { name = "mitmproxy" },
+    { name = "presidio-analyzer" },
+    { name = "spacy" },
+    { name = "uvicorn" },
+]
+
+[package.optional-dependencies]
+gliner = [
+    { name = "gliner2", extra = ["local"] },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "fastapi", specifier = ">=0.115" },
+    { name = "gliner2", extras = ["local"], marker = "extra == 'gliner'", specifier = ">=2.2.0" },
+    { name = "httpx", specifier = ">=0.27" },
+    { name = "it-core-news-md", url = "https://github.com/explosion/spacy-models/releases/download/it_core_news_md-3.8.0/it_core_news_md-3.8.0-py3-none-any.whl" },
+    { name = "mitmproxy", specifier = ">=11" },
+    { name = "presidio-analyzer", specifier = ">=2.2" },
+    { name = "spacy", specifier = ">=3.8,<3.9" },
+    { name = "uvicorn", specifier = ">=0.30" },
+]
+provides-extras = ["gliner"]
+
+[[package]]
 name = "click"
 version = "8.5.1"
 source = { registry = "https://pypi.org/simple" }
@@ -553,38 +585,6 @@ sdist = { url = "https://files.pythonhosted.org/packages/77/cd/9be253869fc42e764
 wheels = [
     { url = "https://files.pythonhosted.org/packages/6c/c0/a98505f18594f1bce828bb159cec0fcf9860562f1a2c85913409fc8f3d9e/fsspec-2026.9.0-py3-none-any.whl", hash = "sha256:8dd6e646e99ea382bd85f97a45e6b526a442d79423a7dc673f1e2756d05fcb5f", size = 221738, upload-time = "2026-09-18T17:50:41.341Z" },
 ]
-
-[[package]]
-name = "gateway-privacy"
-version = "0.1.0"
-source = { virtual = "." }
-dependencies = [
-    { name = "fastapi" },
-    { name = "httpx" },
-    { name = "it-core-news-md" },
-    { name = "mitmproxy" },
-    { name = "presidio-analyzer" },
-    { name = "spacy" },
-    { name = "uvicorn" },
-]
-
-[package.optional-dependencies]
-gliner = [
-    { name = "gliner2", extra = ["local"] },
-]
-
-[package.metadata]
-requires-dist = [
-    { name = "fastapi", specifier = ">=0.115" },
-    { name = "gliner2", extras = ["local"], marker = "extra == 'gliner'", specifier = ">=2.2.0" },
-    { name = "httpx", specifier = ">=0.27" },
-    { name = "it-core-news-md", url = "https://github.com/explosion/spacy-models/releases/download/it_core_news_md-3.8.0/it_core_news_md-3.8.0-py3-none-any.whl" },
-    { name = "mitmproxy", specifier = ">=11" },
-    { name = "presidio-analyzer", specifier = ">=2.2" },
-    { name = "spacy", specifier = ">=3.8,<3.9" },
-    { name = "uvicorn", specifier = ">=0.30" },
-]
-provides-extras = ["gliner"]
 
 [[package]]
 name = "gliner2"

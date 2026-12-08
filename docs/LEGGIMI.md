@@ -36,7 +36,7 @@ scrive e nei comandi che lancia. Risposta raccolta per intero e poi rimandata (s
 ## Avvio
 
 ```
-cd pii-gateway
+cd claude-code-pii-gateway
 uv run --inexact avvio.py          # gateway su 8787 + proxy per Desktop su 8788 (porte: env PORTA e PORTA_PROXY)
 uv run --extra gliner avvio.py     # idem, con il motore GLiNER2-PII (extra opzionale: torch + gliner2)
 ```

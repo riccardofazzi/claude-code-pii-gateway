@@ -1,4 +1,4 @@
-# PII Gateway for Claude Code
+# Claude Code PII Gateway
 
 **A local privacy gateway that sits between Claude Code and Anthropic.** Personal data (names, emails, phone numbers, tax codes, IBANs…) leaves your machine as placeholders like `PERSONA_1` or `EMAIL_2`, and comes back as the real values in Claude's answers, in the files it writes and in the commands it runs.
 
@@ -91,7 +91,8 @@ The **Conversations** tab shows each session, turn and HTTP step, with request a
 Requirements: macOS, Linux or Windows. [uv](https://docs.astral.sh/uv/) is installed automatically by the launchers if missing.
 
 ```bash
-git clone <this repo> && cd pii-gateway
+git clone https://github.com/riccardofazzi/claude-code-pii-gateway.git
+cd claude-code-pii-gateway
 uv run --extra gliner avvio.py      # gateway on :8787, proxy for Desktop on :8788, opens the panel
 ```
 
