@@ -103,10 +103,6 @@ A web panel at `http://localhost:8787` shows what happened on every call. It is 
 
 The **Conversations** tab shows each session, turn and HTTP step, with request and response before and after the gateway, in a readable view or as raw JSON.
 
-### Plain-text trace
-
-Masking only covers what the engine recognises and what is switched on, so the panel also tells you what left in clear. The **Sent in plain text** section of a session lists every value that reached Anthropic unmasked: the value, its type, why it was not masked (`type off`, `below threshold` or `not masked`), the first step where it went out, the tool call that produced it (for example the `grep` command or file path) and whether the model repeated it in its answers. Steps where something left in clear for the first time carry an "in clear" marker. The same data is at `GET /api/plaintext?session=<id>`. Only content that is new in each step is checked, with every type enabled, using the current engine and settings: a value the engine does not recognise is not listed, so an empty list is not a guarantee.
-
 ### Values inside file names
 
 Names often appear in paths such as `fatture/01-termoidraulica-bellotto-s-n-c.txt` or `mario_rossi_cv.pdf`. For people, companies and places that are switched on, the gateway also masks these slug forms (any case, words joined by `-`, `_` or `.`, legal forms such as `S.n.c.` written `s-n-c`, and the name without its legal form), and shows the model a readable same-length copy of file names so that unseen names can be detected. Each distinct spelling gets its own placeholder, so a path the model writes back (`Read fatture/01-COMPANY_2.txt`) is restored byte for byte.
@@ -166,7 +162,6 @@ uv run --group dev pytest -q
 | `src/pii_gateway/vault.py` | per-session placeholder vault |
 | `src/pii_gateway/sse.py` | streaming (SSE) handling |
 | `src/pii_gateway/settings.py` | ports, data directory, entity catalogue, panel config |
-| `src/pii_gateway/plaintext.py` | plain-text trace: values that left unmasked, by step |
 | `src/pii_gateway/history.py` | SQLite history (placeholders only) and statistics |
 | `src/pii_gateway/claude_config.py` | reads and writes Claude Code settings files, with backups |
 | `src/pii_gateway/mitm_addon.py` | mitmproxy addon that routes only `api.anthropic.com/v1/*` to the gateway |
