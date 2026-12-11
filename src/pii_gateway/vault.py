@@ -9,6 +9,7 @@ from __future__ import annotations
 import json
 import re
 import time
+import unicodedata
 from collections import Counter
 
 from .settings import ENTITY_LABELS, LOCK, PLACEHOLDER_RE, VAULT_FILE, config, load_json
@@ -20,6 +21,51 @@ NAME_PARTICLES = {"dal", "dalla", "dalle", "dai", "del", "della", "delle", "dei"
                   "van", "von", "der", "den"}
 
 _INITIAL = re.compile(r"[^\W\d_]\.?")   # "m." or "m": an initial, not a name
+
+# --- Slugs: values written inside file names ("01-termoidraulica-bellotto-s-n-c.txt", "mario_rossi_cv.pdf").
+# The normal pass cannot see them: "_" is a word character, the case differs, the words are joined by "-".
+# Design: every distinct SPELLING found in the text is registered as its OWN vault value (flag "slug"),
+# with its own placeholder (COMPANY_7). The placeholder restores to exactly that spelling, so a path the model
+# writes back ("fatture/01-COMPANY_7.txt") is restored byte for byte, whatever the case or separators were.
+# They never share the placeholder of the readable value ("Termoidraulica Bellotto S.n.c." -> COMPANY_1):
+# that would restore the readable form into a path and break it. Slug values are kept out of values_regex()
+# (case-insensitive: it would merge "MARIO_ROSSI" and "mario_rossi"); slug_regex() finds them from the
+# readable values instead.
+SLUG_TYPES = {"PERSON", "ORGANIZATION", "LOCATION"}
+SLUG_SEP = r"[-_.]"
+_LEGAL_TAILS = [("s", "r", "l"), ("s", "n", "c"), ("s", "a", "s"), ("s", "p", "a"), ("s", "s"), ("s", "a", "p", "a"),
+                ("s", "c", "a", "r", "l"), ("s", "r", "l", "s"), ("srl",), ("snc",), ("sas",), ("spa",), ("sapa",),
+                ("srls",), ("scarl",), ("ltd",), ("llc",), ("inc",), ("gmbh",), ("ag",), ("sa",)]
+
+
+def _ascii(s: str) -> str:
+    return "".join(c for c in unicodedata.normalize("NFD", s) if not unicodedata.combining(c))
+
+
+def slug_forms(value: str) -> list[list[str]]:
+    """Word lists a value can take inside a file name: the whole value, and the value without its legal form
+    ("Termoidraulica Bellotto S.n.c." -> [termoidraulica, bellotto, s, n, c] and [termoidraulica, bellotto])."""
+    tokens = [t.casefold() for t in re.findall(r"[^\W_]+", value)]
+    forms = [tokens]
+    for tail in sorted(_LEGAL_TAILS, key=len, reverse=True):
+        n = len(tail)
+        if len(tokens) > n and tuple(tokens[-n:]) == tail:
+            forms.append(tokens[:-n])
+            break
+    return [f for f in forms if f and sum(map(len, f)) >= 4]
+
+
+def _slug_pattern(tokens: list[str]) -> str:
+    """Regex for the words joined by - _ . (the legal-form letters may also be glued: "snc")."""
+    legal = next((n for n in range(len(tokens) - 1, 0, -1)
+                  if any(tuple(tokens[n:]) == t for t in _LEGAL_TAILS) and len(tokens[n:]) > 1), len(tokens))
+    parts = []
+    for i, t in enumerate(tokens):
+        if i:
+            parts.append(SLUG_SEP + ("*" if i > legal else "+"))
+        a = _ascii(t)   # file names often drop the accents
+        parts.append(re.escape(t) if a == t else f"(?:{re.escape(t)}|{re.escape(a)})")
+    return "".join(parts)
 
 
 def _words(value: str) -> frozenset:
@@ -43,6 +89,7 @@ class SessionVault:
         self.values: dict[str, dict] = self.data["values"]
         self.inverse: dict[str, str] = {v["own"]: k for k, v in self.values.items() if v.get("own")}
         self.regex: re.Pattern | None = None
+        self.slug_re: re.Pattern | None = None
         self.lookup: dict[str, dict] = {}
         self.analyzed: set[int] = set()   # texts already run through the model in this session
 
@@ -71,7 +118,7 @@ class SessionVault:
         longer names ("Marco Bellini" and "Luca Bellini") it is ambiguous: "Bellini" stays separate.
         It does not cover initials or nicknames: only identical words. A name with an initial
         ("M. Bellini") stays separate and does not count as a candidate: "M." does not say who it is."""
-        people = [(k, v) for k, v in self.values.items() if v["type"] == "PERSON"]
+        people = [(k, v) for k, v in self.values.items() if v["type"] == "PERSON" and not v.get("slug")]
         words = {k: _words(k) for k, _ in people}
         complete = {k for k in words if not any(_INITIAL.fullmatch(p) for p in words[k])}
         # from the longest name to the shortest: when a name's turn comes, those containing it are already settled
@@ -112,7 +159,8 @@ class SessionVault:
     def active_values(self) -> list[str]:
         never = {m.lower() for m in config["never_mask"]}
         return [k for k, v in self.values.items()
-                if (config["entities"].get(v["type"], False) or v["type"] == "CUSTOM") and k.lower() not in never]
+                if (config["entities"].get(v["type"], False) or v["type"] == "CUSTOM") and k.lower() not in never
+                and not v.get("slug")]
 
     def values_regex(self) -> re.Pattern:
         if self.regex is None:
@@ -123,7 +171,55 @@ class SessionVault:
             order = sorted(entries, key=len, reverse=True)
             alt = "|".join(f"(?i:{re.escape(k)})" if entries[k][1] else re.escape(k) for k in order)
             self.regex = re.compile(r"(?<!\w)(" + alt + r")(?!\w)") if order else re.compile(r"(?!x)x")
+            self.slug_re = self._build_slug_regex(order)
         return self.regex
+
+    def _build_slug_regex(self, active: list[str]) -> re.Pattern | None:
+        """Case-insensitive regex for the slug spellings of the readable, active values (fragments such as
+        "Rossi" alone are left out: "rossi-budget" would be too easy a false match)."""
+        patterns = set()
+        for k in active:
+            v = self.values[k]
+            if v["type"] in SLUG_TYPES and not v.get("word"):
+                patterns.update(_slug_pattern(f) for f in slug_forms(k))
+        if not patterns:
+            return None
+        return re.compile(r"(?<![^\W_])(?i:" + "|".join(sorted(patterns, key=len, reverse=True)) + r")(?![^\W_])")
+
+    def _replace_slugs(self, text: str, count: Counter | None) -> str:
+        if self.slug_re is None:
+            return text
+        holes = [m.span() for m in PLACEHOLDER_RE.finditer(text)]   # never inside a placeholder already written
+
+        def f(m):
+            s, a, b = m.group(0), m.start(), m.end()
+            if any(h0 < b and a < h1 for h0, h1 in holes):
+                return s
+            before, after = text[a - 1:a], text[b:b + 1]
+            if before == "@" or after == "@":
+                return s   # an email address, not a file name
+            # it must look like a file name: several words joined by - _ . ; a single word only next to
+            # "-" or "_", or as the stem of a file ("bellotto.txt")
+            if not re.search(SLUG_SEP, s) and not (
+                    before in ("-", "_") or after in ("-", "_")
+                    or (before in ("", "/", "\\", " ") and re.match(r"\.[A-Za-z0-9]{1,5}(?![^\W_])", text[b:b + 7]))):
+                return s
+            info = self.values.get(s)
+            if info is None:
+                type_ = next((self.values[k]["type"] for k in self.active_values()
+                              if self.values[k]["type"] in SLUG_TYPES and not self.values[k].get("word")
+                              and any(re.fullmatch(_slug_pattern(fo), s, re.I) for fo in slug_forms(k))), "PERSON")
+                info = {"placeholder": "", "type": type_, "times": 0, "slug": True}
+                before_ph = set(self.inverse)
+                info["own"] = info["placeholder"] = self._new_placeholder(type_, s)
+                self.values[s] = info
+                if getattr(count, "new", None) is not None:
+                    count.new.extend(p for p in self.inverse if p not in before_ph)
+            info["times"] += 1
+            if count is not None:
+                count[info["placeholder"].rsplit("_", 1)[0]] += 1
+            return info["placeholder"]
+        return self.slug_re.sub(f, text)
 
     def replace_known(self, text: str, count: Counter | None = None) -> str:
         """Replaces every value already in the vault (deterministic pass, no model)."""
@@ -134,7 +230,10 @@ class SessionVault:
             if count is not None:
                 count[info["placeholder"].rsplit("_", 1)[0]] += 1
             return info["placeholder"]
-        return self.values_regex().sub(f, text)
+        regex = self.values_regex()   # also (re)builds slug_re
+        # slugs FIRST: "Mario-Rossi-CV.pdf" must become one slug placeholder, not "PERSON_1-PERSON_1-CV.pdf"
+        # (PERSON_1 restores to "Mario Rossi", which would change the path)
+        return regex.sub(f, self._replace_slugs(text, count))
 
     def restore(self, text: str) -> str:
         return PLACEHOLDER_RE.sub(lambda m: self.inverse.get(m.group(0), m.group(0)), text)

@@ -29,8 +29,9 @@ class MaskCount(Counter):
         self.new: list[str] = []
 
 
-def acceptable(type_: str, value: str, score: float, never: set) -> bool:
-    if not config["entities"].get(type_) or score < config["threshold"] or value.lower() in never:
+def plausible(type_: str, value: str, never: set) -> bool:
+    """Shape filters that do not depend on what is switched on: they cut the engine's noise."""
+    if value.lower() in never:
         return False
     # "Claude Agent", "Can Claude": a single word from the "never mask" list is enough to discard the name
     if type_ in ("PERSON", "LOCATION", "ORGANIZATION") and any(p.lower() in never for p in value.split()):
@@ -46,10 +47,45 @@ def acceptable(type_: str, value: str, score: float, never: set) -> bool:
     return True
 
 
+def acceptable(type_: str, value: str, score: float, never: set) -> bool:
+    if not config["entities"].get(type_) or score < config["threshold"]:
+        return False
+    return plausible(type_, value, never)
+
+
+# A file name token: no spaces, a "/" or an extension, not an email address or a URL.
+_PATH_TOKEN = re.compile(r"[^\s\"'<>()\[\]{},;:|]*(?:/|\.[A-Za-z0-9]{1,5}(?![\w.]))[^\s\"'<>()\[\]{},;:|]*")
+_SLUG_JOIN = re.compile(r"(?<=[^\W\d_])[-_](?=[^\W\d_])")
+_STEM_WORD = re.compile(r"(?<![^\W_])[^\W\d_]")
+
+
+def slug_copy(text: str) -> str:
+    """Same-length copy for the NER only: inside file names the "-" and "_" between letters become spaces and
+    each word gets a capital ("01-termoidraulica-bellotto-s-n-c.txt" -> "01-Termoidraulica Bellotto S N C    "),
+    so that the model has a chance on names it has never seen. Emails, URLs and everything outside file names
+    stay untouched (an email "mario_rossi@x.it" must stay one piece)."""
+    def segment(seg: str) -> str:
+        if not _SLUG_JOIN.search(seg):
+            return seg
+        return _STEM_WORD.sub(lambda w: w.group(0).upper(), _SLUG_JOIN.sub(" ", seg))
+
+    def f(m):
+        tok = m.group(0)
+        if "@" in tok or (tok.startswith("//") and text[max(0, m.start() - 1):m.start()] == ":"):
+            return tok   # email address, URL
+        dot = tok.rfind(".")
+        stem, ext = (tok[:dot], tok[dot:]) if dot > tok.rfind("/") and dot > 0 else (tok, "")
+        new = "/".join(segment(x) for x in stem.split("/"))
+        # the extension is blanked (same length) when the stem was changed: it must not end up inside a value
+        return new + (ext if new == stem else " " * len(ext))
+    return _PATH_TOKEN.sub(f, text)
+
+
 def text_to_analyze(text: str) -> str:
     """The <system-reminder> parts are added by Claude Code (skill list, CLAUDE.md...):
-    by default the model does not analyze them, because in English they produce many false positives."""
-    return text if config["scan_reminders"] else REMINDER_RE.sub(" ", text)
+    by default the model does not analyze them, because in English they produce many false positives.
+    File names are given to the model in a same-length "readable" copy (slug_copy)."""
+    return slug_copy(text if config["scan_reminders"] else REMINDER_RE.sub(" ", text))
 
 
 # Texts already run through the model (SessionVault.analyzed): Claude Code resends the whole

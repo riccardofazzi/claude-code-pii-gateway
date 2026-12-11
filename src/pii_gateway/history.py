@@ -220,6 +220,20 @@ def step(id: int) -> dict | None:
     return p
 
 
+def session_steps(session: str) -> list[dict]:
+    """Ids of the steps of a session, in order, with their turn and whether the bodies are still stored."""
+    return _rows("SELECT p.id, p.turn, p.asks, p.bodies IS NOT NULL AS has_bodies FROM steps p "
+                 "WHERE p.turn IN (SELECT id FROM turns WHERE session=?) ORDER BY p.id", (session,))
+
+
+def session_signature(session: str) -> tuple:
+    """Changes whenever the session gets a new step or a step is closed/pruned (cache key)."""
+    r = _rows("SELECT COUNT(*) AS n, MAX(p.id) AS last, SUM(p.bodies IS NOT NULL) AS bodies, "
+              "SUM(LENGTH(p.answers)) AS answers FROM steps p "
+              "WHERE p.turn IN (SELECT id FROM turns WHERE session=?)", (session,))[0]
+    return (r["n"], r["last"], r["bodies"], r["answers"])
+
+
 def detections(after: int, limit: int, only_new: bool, value_of, folder=None) -> list[dict]:
     flt, par = _in_folder(folder)
     rr = _rows(f"""SELECT id, ts, turn, session, placeholder, type, is_new FROM detections

@@ -50,8 +50,10 @@ ENTITY_LABELS = {
     "SECRET": ("SECRET", "Passwords, API keys, tokens (GLiNER engine only)"),
     "CUSTOM": ("CONFIDENTIAL", "Words from the 'always mask' list"),
 }
+# Not preceded/followed by a letter or digit. An underscore next to the placeholder is allowed (unlike \b):
+# file names like "mario_rossi_cv.pdf" are masked as "PERSON_3_cv.pdf" and must be restored.
 PLACEHOLDER_RE = re.compile(
-    r"\b(" + "|".join(sorted({v[0] for v in ENTITY_LABELS.values()}, key=len, reverse=True)) + r")_(\d+)\b")
+    r"(?<![^\W_])(" + "|".join(sorted({v[0] for v in ENTITY_LABELS.values()}, key=len, reverse=True)) + r")_(\d+)(?![^\W_])")
 
 DEFAULT_CONFIG = {
     "enabled": True,
