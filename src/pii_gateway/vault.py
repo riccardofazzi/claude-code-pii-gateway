@@ -221,6 +221,35 @@ class SessionVault:
             return info["placeholder"]
         return self.slug_re.sub(f, text)
 
+    def merge_overlapping(self, text: str, new: list | None = None) -> None:
+        """Two values of the same type that partially overlap in the text ("Via dei Salici 14" and
+        "dei Salici 14, 35127 Padova (PD") cannot both be replaced: the leftmost one wins and the rest
+        of the other leaks in clear. The union is then registered as an extra value (the originals stay:
+        where they appear alone they are used). A value entirely inside another ("Mario" in
+        "Mario Rossi") is not an overlap: the longest-first order already handles it."""
+        for _ in range(3):   # chained unions: at most three rounds
+            spans = []
+            for k in self.active_values():
+                info = self.values[k]
+                if info["type"] == "CUSTOM":
+                    continue
+                flags = 0 if info.get("word") else re.I
+                for m in re.finditer(r"(?<!\w)" + re.escape(k) + r"(?!\w)", text, flags):
+                    spans.append((m.start(), m.end(), info["type"]))
+            spans.sort()
+            unions = set()
+            for i, (a0, a1, ta) in enumerate(spans):
+                for b0, b1, tb in spans[i + 1:]:
+                    if b0 >= a1:
+                        break
+                    if ta == tb and a0 < b0 and a1 < b1:   # only a partial overlap
+                        unions.add((text[a0:b1], ta))
+            unions = {(u, t) for u, t in unions if u not in self.values}
+            if not unions:
+                return
+            for u, t in unions:
+                self.register(u, t, new)
+
     def replace_known(self, text: str, count: Counter | None = None) -> str:
         """Replaces every value already in the vault (deterministic pass, no model)."""
         def f(m):

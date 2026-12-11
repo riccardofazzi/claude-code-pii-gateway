@@ -109,6 +109,7 @@ def mask_text(text: str, count: Counter, use_model: bool = True) -> str:
             for type_, value, score in (find_entities(to_analyze) if to_analyze.strip() else []):
                 if acceptable(type_, value, score, never):
                     v.register(value, type_, getattr(count, "new", None))
+            v.merge_overlapping(text, getattr(count, "new", None))
         for word in config["always_mask"]:
             if word and word in text:
                 v.register(word, "CUSTOM", getattr(count, "new", None))

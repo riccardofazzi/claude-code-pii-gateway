@@ -148,3 +148,61 @@ def test_mask_request_thread_continue_untouched(count):
     out = mask_request(body, count)
     assert out["system"] == body["system"]  # no note added: error 400 otherwise
     assert out["messages"][0]["content"] == "Scrivi a EMAIL_1"
+
+
+# --- partially overlapping values of the same type ---
+
+def _vault_with(*items):
+    from pii_gateway.vault import SessionVault
+    v = SessionVault()
+    for value, type_ in items:
+        v.register(value, type_)
+    return v
+
+
+def test_partial_overlap_same_type_merges(cfg):
+    cfg["entities"]["LOCATION"] = True
+    text = "Via dei Salici 14, 35127 Padova (PD)"
+    v = _vault_with(("Via dei Salici 14", "LOCATION"), ("dei Salici 14, 35127 Padova (PD", "LOCATION"))
+    v.merge_overlapping(text)
+    assert "Via dei Salici 14, 35127 Padova (PD" in v.values
+    out = v.replace_known(text)
+    assert "35127" not in out and "Salici" not in out
+    assert v.restore(out) == text
+    # the short value is still used where it appears alone
+    alone = "Abito in Via dei Salici 14 da anni."
+    out2 = v.replace_known(alone)
+    assert "Salici" not in out2 and v.restore(out2) == alone
+
+
+def test_containment_creates_nothing_person(cfg):
+    text = "Mario Rossi e poi Mario Rossi"
+    v = _vault_with(("Mario Rossi", "PERSON"))   # also registers "Mario" and "Rossi"
+    before = set(v.values)
+    v.merge_overlapping(text)
+    assert set(v.values) == before
+    out = v.replace_known(text)
+    assert out == "PERSON_1 e poi PERSON_1"
+    assert len({i["placeholder"] for i in v.values.values()}) == 1
+    assert v.restore(out) == text
+
+
+def test_contained_address_creates_nothing(cfg):
+    cfg["entities"]["LOCATION"] = True
+    text = "Via dei Salici 14, 35127 Padova (PD)"
+    v = _vault_with(("Via dei Salici 14, 35127 Padova (PD)", "LOCATION"), ("Via dei Salici 14", "LOCATION"))
+    before = set(v.values)
+    v.merge_overlapping(text)
+    assert set(v.values) == before
+    out = v.replace_known(text)
+    assert "Salici" not in out and v.restore(out) == text
+
+
+def test_different_types_do_not_merge(cfg):
+    cfg["entities"]["LOCATION"] = True
+    cfg["entities"]["ORGANIZATION"] = True
+    text = "Via dei Salici 14, 35127 Padova (PD)"
+    v = _vault_with(("Via dei Salici 14", "LOCATION"), ("dei Salici 14, 35127 Padova (PD", "ORGANIZATION"))
+    before = set(v.values)
+    v.merge_overlapping(text)
+    assert set(v.values) == before
