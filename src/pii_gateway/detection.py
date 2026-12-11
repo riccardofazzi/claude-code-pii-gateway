@@ -1,4 +1,4 @@
-"""Entity detection: Presidio + spaCy (Italian model), optionally GLiNER2-PII.
+"""Entity detection: Presidio + spaCy (Italian model), optionally GLiNER2-PII or the bards.ai EU PII model.
 
 Finds personal data in a text and returns (entity type, value, score) triples. Which of them
 actually get masked is decided by the config (see redaction.py).
@@ -114,14 +114,27 @@ GLINER_LABEL_MAP = {
 }
 GLINER_CHUNK, GLINER_OVERLAP = 800, 150  # characters: the model has a length limit
 GLINER_THRESHOLD = 0.3  # the real threshold is applied by the config, here we take everything plausible
-# state: not_loaded | not_installed | loading | ready | error
-gliner = {"state": "not_loaded", "model": None, "error": "", "load_seconds": None}
 _gliner_all = False  # True: query every label (used by "Try a text")
+
+# --- bards.ai EU PII model (optional: requires `uv run --extra bardsai pii-gateway`), fp32 and int8 variants
+BARDSAI_COMMAND = "uv run --extra bardsai pii-gateway"
+
+# Optional engines: each has its own state: not_loaded | not_installed | loading | ready | error
+OPTIONAL_ENGINES = ("gliner", "bardsai", "bardsai-int8")
+INSTALL_COMMANDS = {"gliner": GLINER_COMMAND, "bardsai": BARDSAI_COMMAND, "bardsai-int8": BARDSAI_COMMAND}
+optional = {e: {"state": "not_loaded", "model": None, "error": "", "load_seconds": None} for e in OPTIONAL_ENGINES}
+gliner = optional["gliner"]
+_BARDSAI_VARIANTS = ("bardsai", "bardsai-int8")  # they share the weights: only one is kept in memory
+
+
+def engine_installed(engine: str) -> bool:
+    import importlib.util
+    modules = ("gliner2",) if engine == "gliner" else ("torch", "transformers", "safetensors")
+    return all(importlib.util.find_spec(m) is not None for m in modules)
 
 
 def gliner_installed() -> bool:
-    import importlib.util
-    return importlib.util.find_spec("gliner2") is not None
+    return engine_installed("gliner")
 
 
 def gliner_labels(all_types: bool = False) -> list[str]:
@@ -179,54 +192,99 @@ class GlinerRecognizer(EntityRecognizer):
         return results
 
 
-def _load_gliner():
+class BardsaiRecognizer(EntityRecognizer):
+    """Names, places, companies, ids... with the bards.ai model; the score is the words' type probability."""
+
+    def __init__(self, engine: str):
+        from .bardsai import LABEL_MAP
+        self.engine = engine
+        super().__init__(supported_entities=sorted(set(LABEL_MAP.values())), supported_language="it",
+                         name="BardsaiPII")
+
+    def load(self):
+        pass
+
+    def analyze(self, text, entities, nlp_artifacts=None):
+        model = optional[self.engine]["model"]
+        if model is None:
+            return []
+        return [RecognizerResult(t, s, e, round(float(sc), 4)) for s, e, t, sc in model.predict(text)]
+
+
+ENGINE_NAMES = {"spacy": "spaCy Italian", "gliner": "GLiNER2-PII", "bardsai": "bards.ai EU PII (fp32)",
+                "bardsai-int8": "bards.ai EU PII (int8)"}
+
+
+def _load_engine(engine: str):
     t0 = time.time()
+    st = optional[engine]
     try:
         import torch
-        from gliner2 import GLiNER2
         torch.set_num_threads(max(1, min(4, (os.cpu_count() or 2) // 2 or 1)))
-        gliner["model"] = GLiNER2.from_pretrained(GLINER_MODEL)
-        gliner["load_seconds"] = round(time.time() - t0, 1)
-        gliner["state"] = "ready"
-        print(f"GLiNER2-PII ready ({gliner['load_seconds']} s).", flush=True)
+        if engine == "gliner":
+            from gliner2 import GLiNER2
+            model = GLiNER2.from_pretrained(GLINER_MODEL)
+        else:
+            from .bardsai import load_model
+            for other in _BARDSAI_VARIANTS:  # same weights: free the other variant first
+                if other != engine and optional[other]["state"] == "ready":
+                    optional[other].update(state="not_loaded", model=None, load_seconds=None)
+            model = load_model(int8=engine == "bardsai-int8")
+        st["model"] = model
+        st["load_seconds"] = round(time.time() - t0, 1)
+        st["state"] = "ready"
+        print(f"{ENGINE_NAMES[engine]} ready ({st['load_seconds']} s).", flush=True)
         with LOCK:  # the active engine changes from now on: analyses made with spaCy are no longer valid
             forget_analyses()
     except Exception as e:  # noqa: BLE001
-        gliner["state"], gliner["error"] = "error", f"{type(e).__name__}: {e}"[:300]
-        print("GLiNER2-PII: error:", gliner["error"], flush=True)
+        st["state"], st["error"] = "error", f"{type(e).__name__}: {e}"[:300]
+        print(f"{ENGINE_NAMES[engine]}: error:", st["error"], flush=True)
+
+
+def request_engine(engine: str):
+    """Starts (once) loading in a thread. Until it is ready spaCy is used."""
+    st = optional[engine]
+    if st["state"] in ("loading", "ready"):
+        return
+    if not engine_installed(engine):
+        st["state"] = "not_installed"
+        return
+    st["state"], st["error"] = "loading", ""
+    threading.Thread(target=_load_engine, args=(engine,), name=f"load-{engine}", daemon=True).start()
 
 
 def request_gliner():
-    """Starts (once) loading in a thread. Until it is ready spaCy is used."""
-    if gliner["state"] in ("loading", "ready"):
-        return
-    if not gliner_installed():
-        gliner["state"] = "not_installed"
-        return
-    gliner["state"], gliner["error"] = "loading", ""
-    threading.Thread(target=_load_gliner, name="load-gliner", daemon=True).start()
+    request_engine("gliner")
+
+
+def engine_state(engine: str) -> str:
+    st = optional[engine]["state"]
+    if st in ("not_loaded", "not_installed") and not engine_installed(engine):
+        return "not_installed"
+    return st
 
 
 def gliner_state() -> str:
-    if gliner["state"] in ("not_loaded", "not_installed") and not gliner_installed():
-        return "not_installed"
-    return gliner["state"]
+    return engine_state("gliner")
 
 
 def effective_engine() -> str:
-    return "gliner" if config.get("engine") == "gliner" and gliner["state"] == "ready" else "spacy"
+    e = config.get("engine")
+    return e if e in optional and optional[e]["state"] == "ready" else "spacy"
 
 
 _registry = _new_registry(with_spacy=True)
 analyzer = AnalyzerEngine(nlp_engine=_nlp, registry=_registry, supported_languages=["it"])
-_registry_gliner = _new_registry(with_spacy=False)
-_registry_gliner.add_recognizer(GlinerRecognizer())
-analyzer_gliner = AnalyzerEngine(nlp_engine=_nlp, registry=_registry_gliner, supported_languages=["it"])
+analyzers = {"spacy": analyzer}
+for _engine in OPTIONAL_ENGINES:  # the optional engines find the names themselves: no SpacyRecognizer
+    _reg = _new_registry(with_spacy=False)
+    _reg.add_recognizer(GlinerRecognizer() if _engine == "gliner" else BardsaiRecognizer(_engine))
+    analyzers[_engine] = AnalyzerEngine(nlp_engine=_nlp, registry=_reg, supported_languages=["it"])
 print("Model ready.", flush=True)
 
 _ner_cache: dict[tuple, list[tuple[str, str, float]]] = {}  # (text, engine, labels) -> [(type, value, score)]
-_ner_lock = threading.Lock()  # the GLiNER model must not be used by two threads at once
-engine_timings = {"spacy": [0, 0.0], "gliner": [0, 0.0]}  # engine -> [analyses, total milliseconds]
+_ner_lock = threading.Lock()  # the NER models must not be used by two threads at once
+engine_timings = {e: [0, 0.0] for e in ("spacy", *OPTIONAL_ENGINES)}  # engine -> [analyses, total milliseconds]
 
 # State of the thread handling a request: the vault of its session and, for service requests
 # (token counting), "known_only": Claude Code puts lists of skills, agents and tools there
@@ -246,7 +304,7 @@ def find_entities(text: str, all_types: bool = False, cache: bool = True) -> lis
     with _ner_lock:
         _gliner_all = all_types
         t0 = time.perf_counter()
-        engine_analyzer = analyzer_gliner if engine == "gliner" else analyzer
+        engine_analyzer = analyzers[engine]
         # a single newline (text copied from a PDF, broken lines) or a non-breaking space
         # is read as a space: same length, so the positions found also hold on the real text
         ner_text = re.sub(r"(?<!\n)\n(?!\n)", " ", text).replace(" ", " ")

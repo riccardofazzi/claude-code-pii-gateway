@@ -21,6 +21,11 @@ dependencies = [
 gliner = [
     "gliner2[local]>=2.2.0",
 ]
+bardsai = [
+    "torch>=2.4",
+    "transformers>=4.57",
+    "safetensors>=0.4",
+]
 
 [project.scripts]
 pii-gateway = "pii_gateway.__main__:main"

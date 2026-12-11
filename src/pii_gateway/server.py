@@ -31,8 +31,8 @@ from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import FileResponse, JSONResponse, RedirectResponse, Response, StreamingResponse
 
 from . import claude_config, history
-from .detection import (GLINER_COMMAND, clear_cache, effective_engine, engine_timings, find_entities,
-                        gliner, gliner_installed, gliner_state, request_gliner, thread_state)
+from .detection import (INSTALL_COMMANDS, OPTIONAL_ENGINES, clear_cache, effective_engine, engine_installed, engine_state,
+                        engine_timings, find_entities, optional, request_engine, thread_state)
 from .redaction import MaskCount, PLACEHOLDER_NOTE, acceptable, last_text, mask_request
 from .settings import (ENTITY_LABELS, HISTORY_FILE, LOCK, PLACEHOLDER_RE, PORT, PROXY_PORT, UPSTREAM,
                        UPSTREAM_KEY, config, save_config)
@@ -378,10 +378,10 @@ def engine_status() -> dict:
     return {
         "selected": config.get("engine", "spacy"),
         "effective": effective_engine(),
-        "gliner": gliner_state(),  # not_installed | not_loaded | loading | ready | error
-        "error": gliner["error"],
-        "load_seconds": gliner["load_seconds"],
-        "gliner_command": GLINER_COMMAND,
+        # per optional engine: state (not_installed | not_loaded | loading | ready | error), error, load time, install command
+        "engines": {e: {"state": engine_state(e), "error": optional[e]["error"],
+                        "load_seconds": optional[e]["load_seconds"], "command": INSTALL_COMMANDS[e]}
+                    for e in OPTIONAL_ENGINES},
         "timings": {m: {"analyses": n, "avg_ms": round(t / n) if n else None} for m, (n, t) in engine_timings.items()},
     }
 
@@ -628,11 +628,11 @@ async def update_config(request: Request):
             config[k] = new[k]
     if "entities" in new:
         config["entities"].update(new["entities"])
-    if new.get("engine") in ("spacy", "gliner") and new["engine"] != config.get("engine"):
+    if new.get("engine") in ("spacy", *OPTIONAL_ENGINES) and new["engine"] != config.get("engine"):
         config["engine"] = new["engine"]
         clear_cache()
-    if config.get("engine") == "gliner":
-        request_gliner()  # loads in a thread: meanwhile spaCy is used
+    if config.get("engine") in OPTIONAL_ENGINES:
+        request_engine(config["engine"])  # loads in a thread: meanwhile spaCy is used
     if "retention_days" in new:
         try:
             config["retention_days"] = max(1, int(new["retention_days"]))
@@ -705,12 +705,15 @@ async def try_text(request: Request):
             rows.append({"type": "CUSTOM", "value": word, "score": 1.0, "outcome": "masked"})
     result = test_vault.replace_known(text)
     return {"result": result, "entities": rows, "engine": effective_engine(), "ms": ms,
-            "selected_engine": config.get("engine", "spacy"), "gliner_state": gliner_state()}
+            "selected_engine": config.get("engine", "spacy"),
+            "selected_state": engine_state(config["engine"]) if config.get("engine") in OPTIONAL_ENGINES else "ready"}
 
 
 def main():
-    if gliner_installed():
-        request_gliner()  # prepares it right away in the background: when you pick it in the panel it is already ready
+    if engine_installed("gliner"):
+        request_engine("gliner")  # prepares it right away in the background: when you pick it in the panel it is already ready
+    if config.get("engine") in OPTIONAL_ENGINES and engine_installed(config["engine"]):
+        request_engine(config["engine"])  # the selected bards.ai variant (these are not preloaded: they use more memory)
     print(f"Gateway on http://localhost:{PORT}  (panel: http://localhost:{PORT}/panel)")
     print("Key towards Anthropic:", "UPSTREAM_API_KEY" if UPSTREAM_KEY else "the client's own (CLI login)")
     uvicorn.run(app, host="127.0.0.1", port=PORT, log_level="warning")

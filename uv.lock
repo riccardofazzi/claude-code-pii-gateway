@@ -348,6 +348,11 @@ dependencies = [
 ]
 
 [package.optional-dependencies]
+bardsai = [
+    { name = "safetensors" },
+    { name = "torch" },
+    { name = "transformers" },
+]
 gliner = [
     { name = "gliner2", extra = ["local"] },
 ]
@@ -365,10 +370,13 @@ requires-dist = [
     { name = "it-core-news-md", url = "https://github.com/explosion/spacy-models/releases/download/it_core_news_md-3.8.0/it_core_news_md-3.8.0-py3-none-any.whl" },
     { name = "mitmproxy", specifier = ">=11" },
     { name = "presidio-analyzer", specifier = ">=2.2" },
+    { name = "safetensors", marker = "extra == 'bardsai'", specifier = ">=0.4" },
     { name = "spacy", specifier = ">=3.8,<3.9" },
+    { name = "torch", marker = "extra == 'bardsai'", specifier = ">=2.4" },
+    { name = "transformers", marker = "extra == 'bardsai'", specifier = ">=4.57" },
     { name = "uvicorn", specifier = ">=0.30" },
 ]
-provides-extras = ["gliner"]
+provides-extras = ["gliner", "bardsai"]
 
 [package.metadata.requires-dev]
 dev = [{ name = "pytest", specifier = ">=8" }]

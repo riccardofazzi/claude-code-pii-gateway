@@ -1,9 +1,12 @@
-"""Precision/recall benchmark of the gateway's two detection engines (spaCy and GLiNER2-PII).
+"""Precision/recall benchmark of the gateway's detection engines (spaCy, GLiNER2-PII, bards.ai fp32 and int8).
 
 Runs the real detection path (pii_gateway.detection.find_entities + pii_gateway.redaction.acceptable)
 on benchmarks/dataset.jsonl and writes benchmarks/results.md and benchmarks/results.json.
 
-    uv run --extra gliner python benchmarks/run.py
+    uv run --extra gliner --extra bardsai python benchmarks/run.py
+
+Each engine runs in its own subprocess (clean memory measurement); engines whose extra is not installed are skipped.
+    python benchmarks/run.py --engine NAME --out FILE   # one engine only (used internally)
 
 How a prediction is produced (same as mask_text in redaction.py):
   1. find_entities(text) -> (gateway type, value, score) triples, no offsets;
@@ -14,9 +17,11 @@ How a prediction is produced (same as mask_text in redaction.py):
 
 from __future__ import annotations
 
+import argparse
 import json
 import os
 import re
+import subprocess
 import sys
 import tempfile
 import time
@@ -183,7 +188,7 @@ def table_per_type(all_res, mode, kind, lang="all"):
     return "\n".join(lines)
 
 
-def write_markdown(all_res, rows, path):
+def write_markdown(all_res, rows, path, meta):
     n = {lg: sum(1 for r in rows if r["lang"] == lg) for lg in ("it", "en")}
     ng = {lg: sum(len(r["spans"]) for r in rows if r["lang"] == lg) for lg in ("it", "en")}
     md = [
@@ -226,26 +231,64 @@ def write_markdown(all_res, rows, path):
         for mode in ("default", "all_types"):
             r = runs[mode]
             md.append(f"| {eng} | {mode} | {r['latency_ms_mean']:.1f} | {r['latency_ms_mean_by_lang']['it']:.1f} | {r['latency_ms_mean_by_lang']['en']:.1f} |")
+    md += ["", "Model load time and resident memory (each engine measured in its own process; RSS taken after the run, "
+           "it includes Python, spaCy and Presidio, so spaCy's row is the baseline).", "",
+           "| Engine | Load time (s) | RSS (MB) |", "|---|---|---|"]
+    for eng in all_res:
+        m = meta[eng]
+        md.append(f"| {eng} | {m['load_seconds'] if m['load_seconds'] is not None else 'n/a (loaded at start)'} | {m['rss_mb_after_run']} |")
     path.write_text("\n".join(md) + "\n", encoding="utf-8")
 
 
+ENGINES = ("spacy", "gliner", "bardsai", "bardsai-int8")
+
+
+def rss_mb() -> float:
+    """Current resident memory of this process in MB."""
+    out = subprocess.run(["ps", "-o", "rss=", "-p", str(os.getpid())], capture_output=True, text=True, check=False)
+    return round(int(out.stdout.strip() or 0) / 1024)
+
+
+def run_one(engine: str, rows):
+    """Loads and benchmarks one engine in this process. Returns (runs, meta)."""
+    meta = {"load_seconds": None}
+    if engine != "spacy":
+        detection._load_engine(engine)  # synchronous load, same code as the gateway's loading thread
+        st = detection.optional[engine]
+        if st["state"] != "ready":
+            sys.exit(f"{engine} failed: {st['error']}")
+        meta["load_seconds"] = st["load_seconds"]
+    runs = run_engine(engine, rows)
+    assert detection.effective_engine() == engine
+    meta["rss_mb_after_run"] = rss_mb()
+    return runs, meta
+
+
 def main():
-    rows = [json.loads(l) for l in (HERE / "dataset.jsonl").read_text(encoding="utf-8").splitlines() if l.strip()]
-    all_res = {}
-    print("spaCy...", flush=True)
-    all_res["spacy"] = run_engine("spacy", rows)
-    if not detection.gliner_installed():
-        sys.exit("gliner extra missing: run with `uv run --extra gliner python benchmarks/run.py`")
-    print("loading GLiNER2-PII...", flush=True)
-    detection._load_gliner()
-    if detection.gliner["state"] != "ready":
-        sys.exit("GLiNER failed: " + detection.gliner["error"])
-    print("GLiNER...", flush=True)
-    all_res["gliner"] = run_engine("gliner", rows)
-    assert detection.effective_engine() == "gliner"
-    write_markdown(all_res, rows, HERE / "results.md")
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--engine", choices=ENGINES)
+    ap.add_argument("--out")
+    args = ap.parse_args()
+    rows = [json.loads(line) for line in (HERE / "dataset.jsonl").read_text(encoding="utf-8").splitlines() if line.strip()]
+    if args.engine:  # child process: one engine, raw result to a file
+        runs, meta = run_one(args.engine, rows)
+        Path(args.out).write_text(json.dumps({"runs": runs, "meta": meta}), encoding="utf-8")
+        return
+    all_res, meta = {}, {}
+    for engine in ENGINES:
+        if engine != "spacy" and not detection.engine_installed(engine):
+            print(f"{engine}: extra not installed, skipped", flush=True)
+            continue
+        print(f"{engine}...", flush=True)
+        out = Path(tempfile.mkdtemp(prefix="pii-bench-out-")) / "r.json"
+        subprocess.run([sys.executable, __file__, "--engine", engine, "--out", str(out)], check=True)
+        d = json.loads(out.read_text(encoding="utf-8"))
+        all_res[engine], meta[engine] = d["runs"], d["meta"]
+    write_markdown(all_res, rows, HERE / "results.md", meta)
     # raw per-text predictions go to a separate file used for error analysis
     errors = {e: {m: r.pop("_per_text") for m, r in runs.items()} for e, runs in all_res.items()}
+    for e in all_res:
+        all_res[e]["meta"] = meta[e]
     (HERE / "results.json").write_text(json.dumps(all_res, indent=1, ensure_ascii=False), encoding="utf-8")
     (HERE / "predictions.json").write_text(json.dumps(errors, ensure_ascii=False), encoding="utf-8")
     print("done")

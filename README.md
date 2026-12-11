@@ -59,25 +59,28 @@ You can connect folders one at a time (only the projects you choose go through t
 
 ### Detection
 
-Built on [Microsoft Presidio](https://github.com/microsoft/presidio), with a choice of two NER engines that you can switch live from the panel:
+Built on [Microsoft Presidio](https://github.com/microsoft/presidio), with a choice of NER engines that you can switch live from the panel:
 
 | Engine | Strengths | Cost on CPU |
 |---|---|---|
 | **spaCy** `it_core_news_md` (default) | light, fast | a few ms per text |
 | **[GLiNER2-PII](https://huggingface.co/fastino/gliner2-privacy-filter-PII-multi)** multilingual (optional) | multilingual: steady on English and Italian, handles street addresses, adds dates of birth, health data and secrets (passwords, API keys) | ~50 ms per short text, up to ~1 s on long ones |
+| **[bards.ai EU PII](https://huggingface.co/bardsai/eu-pii-anonimization-multilang-v3)** (optional, `bardsai` fp32 and `bardsai-int8`) | ModernBERT token classifier (Apache-2.0), 24 EU languages incl. Italian; best on names, phones and addresses in our benchmark; finds dates of birth and secrets, but not health data. `bardsai-int8` is the same weights with dynamically quantized Linear layers (about the same speed on Apple Silicon) | ~45 ms per text, ~1 GB RAM |
 
 Structured identifiers are matched by pattern **and checksum-validated**, whichever engine is selected: Italian *codice fiscale*, *partita IVA*, IBAN, credit cards and emails. Phone numbers use a custom Italian recognizer that relies on context, so an invoice or order number is not mistaken for a phone. You choose which categories to mask, and you can add "never mask" and "always mask" lists for project names or customer codes.
 
 ### Evaluation
 
-Both engines measured through the gateway's real detection path, default configuration, on 164 synthetic texts (82 Italian, 82 English: client emails, CSV rows, tickets, logs, code snippets, with hard negatives such as invoice and order numbers) and 400 gold spans. Overlap match, micro-averaged:
+The engines measured through the gateway's real detection path, default configuration, on 164 synthetic texts (82 Italian, 82 English: client emails, CSV rows, tickets, logs, code snippets, with hard negatives such as invoice and order numbers) and 400 gold spans. Overlap match, micro-averaged:
 
 | Engine | Precision | Recall | F1 | F1 Italian | F1 English | Latency per text |
 |---|---|---|---|---|---|---|
 | spaCy `it_core_news_md` | 0.900 | 0.789 | 0.841 | 0.921 | 0.746 | ~2 ms |
-| GLiNER2-PII | 0.883 | 0.951 | 0.916 | 0.915 | 0.916 | ~50 ms |
+| GLiNER2-PII | 0.883 | 0.951 | 0.916 | 0.915 | 0.916 | ~70 ms |
+| bards.ai EU PII (fp32) | 0.949 | 0.972 | 0.960 | 0.979 | 0.941 | ~44 ms |
+| bards.ai EU PII (int8) | 0.939 | 0.965 | 0.952 | 0.966 | 0.937 | ~45 ms |
 
-The Italian spaCy model is as good as GLiNER on Italian text but misses about a third of the entities in English; GLiNER is steady across both languages at roughly 25x the latency. With every category switched on (locations, dates of birth, health data, secrets), GLiNER reaches F1 0.948 against 0.719 for spaCy. Dataset generator, per-type tables, error analysis and limitations are in [docs/evaluation.md](docs/evaluation.md); reproduce with `uv run --extra gliner python benchmarks/run.py`.
+The Italian spaCy model is as good as GLiNER on Italian text but misses about a third of the entities in English; GLiNER is steady across both languages at roughly 25x the latency. With every category switched on (locations, dates of birth, health data, secrets), GLiNER reaches F1 0.948, bards.ai 0.923 (int8 0.919), spaCy 0.719; bards.ai misses health data entirely and confuses some Italian fiscal codes with other ids. Latencies were measured on an Apple Silicon laptop (CPU, 4 threads); the model loads in 1 to 7 s. Dataset generator, per-type tables, error analysis and limitations are in [docs/evaluation.md](docs/evaluation.md); reproduce with `uv run --extra gliner --extra bardsai python benchmarks/run.py`.
 
 ### Engineering notes
 
@@ -110,6 +113,7 @@ cd claude-code-pii-gateway
 uv sync
 uv run pii-gateway                    # spaCy engine only; gateway on :8787, proxy for Desktop on :8788, opens the panel
 uv run --extra gliner pii-gateway     # also installs the optional GLiNER2-PII engine
+uv run --extra bardsai pii-gateway    # optional bards.ai EU PII engine (torch + transformers); extras can be combined
 ```
 
 Or double-click `launchers/start-macos.command` (macOS) or `launchers/start-windows.bat` (Windows). Both use the GLiNER extra. For a step-by-step guide aimed at non-technical users, see [docs/getting-started.md](docs/getting-started.md).

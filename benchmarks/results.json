@@ -583,10 +583,10 @@
      }
     }
    },
-   "latency_ms_mean": 2.1306047497868037,
+   "latency_ms_mean": 3.0176542179727153,
    "latency_ms_mean_by_lang": {
-    "it": 2.2019853619517895,
-    "en": 2.0592241376218183
+    "it": 3.124487806372799,
+    "en": 2.910820629572632
    },
    "other_type_masks": {
     "it": 0,
@@ -1185,10 +1185,10 @@
      }
     }
    },
-   "latency_ms_mean": 1.9510134265945498,
+   "latency_ms_mean": 2.7489675004489538,
    "latency_ms_mean_by_lang": {
-    "it": 1.964217892325506,
-    "en": 1.9378089608635936
+    "it": 2.7452317711034016,
+    "en": 2.752703229794506
    },
    "other_type_masks": {
     "it": 0,
@@ -1207,6 +1207,10 @@
     "HEALTH_DATA",
     "SECRET"
    ]
+  },
+  "meta": {
+   "load_seconds": null,
+   "rss_mb_after_run": 712
   }
  },
  "gliner": {
@@ -1793,10 +1797,10 @@
      }
     }
    },
-   "latency_ms_mean": 48.60907113328633,
+   "latency_ms_mean": 69.30992891089195,
    "latency_ms_mean_by_lang": {
-    "it": 49.80331299920203,
-    "en": 47.41482926737063
+    "it": 72.86573987079376,
+    "en": 65.75411795099016
    },
    "other_type_masks": {
     "it": 0,
@@ -2395,10 +2399,10 @@
      }
     }
    },
-   "latency_ms_mean": 59.45469688435324,
+   "latency_ms_mean": 73.13591256885358,
    "latency_ms_mean_by_lang": {
-    "it": 60.40090090444698,
-    "en": 58.508492864259495
+    "it": 76.3220340041898,
+    "en": 69.94979113351735
    },
    "other_type_masks": {
     "it": 0,
@@ -2417,6 +2421,2438 @@
     "HEALTH_DATA",
     "SECRET"
    ]
+  },
+  "meta": {
+   "load_seconds": 9.0,
+   "rss_mb_after_run": 846
+  }
+ },
+ "bardsai": {
+  "default": {
+   "all": {
+    "per_type": {
+     "exact": {
+      "PERSON": {
+       "precision": 0.9861111111111112,
+       "recall": 0.9726027397260274,
+       "f1": 0.9793103448275863,
+       "n_pred": 144,
+       "n_gold": 146
+      },
+      "LOCATION": {
+       "precision": null,
+       "recall": 0.0,
+       "f1": null,
+       "n_pred": 0,
+       "n_gold": 53
+      },
+      "EMAIL": {
+       "precision": 0.9130434782608695,
+       "recall": 0.9130434782608695,
+       "f1": 0.9130434782608695,
+       "n_pred": 46,
+       "n_gold": 46
+      },
+      "PHONE": {
+       "precision": 0.7457627118644068,
+       "recall": 0.8148148148148148,
+       "f1": 0.7787610619469028,
+       "n_pred": 59,
+       "n_gold": 54
+      },
+      "FISCAL_CODE": {
+       "precision": 0.6875,
+       "recall": 1.0,
+       "f1": 0.8148148148148148,
+       "n_pred": 16,
+       "n_gold": 11
+      },
+      "VAT_NUMBER": {
+       "precision": 0.7777777777777778,
+       "recall": 0.7,
+       "f1": 0.7368421052631577,
+       "n_pred": 9,
+       "n_gold": 10
+      },
+      "IBAN": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "f1": 1.0,
+       "n_pred": 10,
+       "n_gold": 10
+      },
+      "CREDIT_CARD": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "f1": 1.0,
+       "n_pred": 8,
+       "n_gold": 8
+      },
+      "DATE_OF_BIRTH": {
+       "precision": null,
+       "recall": 0.0,
+       "f1": null,
+       "n_pred": 0,
+       "n_gold": 18
+      },
+      "HEALTH_DATA": {
+       "precision": null,
+       "recall": 0.0,
+       "f1": null,
+       "n_pred": 0,
+       "n_gold": 20
+      },
+      "SECRET": {
+       "precision": null,
+       "recall": 0.0,
+       "f1": null,
+       "n_pred": 0,
+       "n_gold": 24
+      }
+     },
+     "overlap": {
+      "PERSON": {
+       "precision": 1.0,
+       "recall": 0.9863013698630136,
+       "f1": 0.993103448275862,
+       "n_pred": 144,
+       "n_gold": 146
+      },
+      "LOCATION": {
+       "precision": null,
+       "recall": 0.0,
+       "f1": null,
+       "n_pred": 0,
+       "n_gold": 53
+      },
+      "EMAIL": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "f1": 1.0,
+       "n_pred": 46,
+       "n_gold": 46
+      },
+      "PHONE": {
+       "precision": 0.864406779661017,
+       "recall": 0.9444444444444444,
+       "f1": 0.9026548672566371,
+       "n_pred": 59,
+       "n_gold": 54
+      },
+      "FISCAL_CODE": {
+       "precision": 0.6875,
+       "recall": 1.0,
+       "f1": 0.8148148148148148,
+       "n_pred": 16,
+       "n_gold": 11
+      },
+      "VAT_NUMBER": {
+       "precision": 0.7777777777777778,
+       "recall": 0.7,
+       "f1": 0.7368421052631577,
+       "n_pred": 9,
+       "n_gold": 10
+      },
+      "IBAN": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "f1": 1.0,
+       "n_pred": 10,
+       "n_gold": 10
+      },
+      "CREDIT_CARD": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "f1": 1.0,
+       "n_pred": 8,
+       "n_gold": 8
+      },
+      "DATE_OF_BIRTH": {
+       "precision": null,
+       "recall": 0.0,
+       "f1": null,
+       "n_pred": 0,
+       "n_gold": 18
+      },
+      "HEALTH_DATA": {
+       "precision": null,
+       "recall": 0.0,
+       "f1": null,
+       "n_pred": 0,
+       "n_gold": 20
+      },
+      "SECRET": {
+       "precision": null,
+       "recall": 0.0,
+       "f1": null,
+       "n_pred": 0,
+       "n_gold": 24
+      }
+     }
+    },
+    "micro": {
+     "exact": {
+      "precision": 0.9041095890410958,
+      "recall": 0.9263157894736842,
+      "f1": 0.9150779896013865,
+      "n_pred": 292,
+      "n_gold": 285
+     },
+     "overlap": {
+      "precision": 0.9486301369863014,
+      "recall": 0.9719298245614035,
+      "f1": 0.9601386481802426,
+      "n_pred": 292,
+      "n_gold": 285
+     }
+    },
+    "micro_all_types": {
+     "exact": {
+      "precision": 0.9041095890410958,
+      "recall": 0.66,
+      "f1": 0.7630057803468209,
+      "n_pred": 292,
+      "n_gold": 400
+     },
+     "overlap": {
+      "precision": 0.9486301369863014,
+      "recall": 0.6925,
+      "f1": 0.8005780346820809,
+      "n_pred": 292,
+      "n_gold": 400
+     }
+    }
+   },
+   "it": {
+    "per_type": {
+     "exact": {
+      "PERSON": {
+       "precision": 1.0,
+       "recall": 0.9863013698630136,
+       "f1": 0.993103448275862,
+       "n_pred": 72,
+       "n_gold": 73
+      },
+      "LOCATION": {
+       "precision": null,
+       "recall": 0.0,
+       "f1": null,
+       "n_pred": 0,
+       "n_gold": 27
+      },
+      "EMAIL": {
+       "precision": 0.9047619047619048,
+       "recall": 0.9047619047619048,
+       "f1": 0.9047619047619048,
+       "n_pred": 21,
+       "n_gold": 21
+      },
+      "PHONE": {
+       "precision": 0.9285714285714286,
+       "recall": 0.9629629629629629,
+       "f1": 0.9454545454545454,
+       "n_pred": 28,
+       "n_gold": 27
+      },
+      "FISCAL_CODE": {
+       "precision": 0.9,
+       "recall": 1.0,
+       "f1": 0.9473684210526316,
+       "n_pred": 10,
+       "n_gold": 9
+      },
+      "VAT_NUMBER": {
+       "precision": 1.0,
+       "recall": 0.8333333333333334,
+       "f1": 0.9090909090909091,
+       "n_pred": 5,
+       "n_gold": 6
+      },
+      "IBAN": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "f1": 1.0,
+       "n_pred": 5,
+       "n_gold": 5
+      },
+      "CREDIT_CARD": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "f1": 1.0,
+       "n_pred": 4,
+       "n_gold": 4
+      },
+      "DATE_OF_BIRTH": {
+       "precision": null,
+       "recall": 0.0,
+       "f1": null,
+       "n_pred": 0,
+       "n_gold": 9
+      },
+      "HEALTH_DATA": {
+       "precision": null,
+       "recall": 0.0,
+       "f1": null,
+       "n_pred": 0,
+       "n_gold": 10
+      },
+      "SECRET": {
+       "precision": null,
+       "recall": 0.0,
+       "f1": null,
+       "n_pred": 0,
+       "n_gold": 12
+      }
+     },
+     "overlap": {
+      "PERSON": {
+       "precision": 1.0,
+       "recall": 0.9863013698630136,
+       "f1": 0.993103448275862,
+       "n_pred": 72,
+       "n_gold": 73
+      },
+      "LOCATION": {
+       "precision": null,
+       "recall": 0.0,
+       "f1": null,
+       "n_pred": 0,
+       "n_gold": 27
+      },
+      "EMAIL": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "f1": 1.0,
+       "n_pred": 21,
+       "n_gold": 21
+      },
+      "PHONE": {
+       "precision": 0.9285714285714286,
+       "recall": 0.9629629629629629,
+       "f1": 0.9454545454545454,
+       "n_pred": 28,
+       "n_gold": 27
+      },
+      "FISCAL_CODE": {
+       "precision": 0.9,
+       "recall": 1.0,
+       "f1": 0.9473684210526316,
+       "n_pred": 10,
+       "n_gold": 9
+      },
+      "VAT_NUMBER": {
+       "precision": 1.0,
+       "recall": 0.8333333333333334,
+       "f1": 0.9090909090909091,
+       "n_pred": 5,
+       "n_gold": 6
+      },
+      "IBAN": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "f1": 1.0,
+       "n_pred": 5,
+       "n_gold": 5
+      },
+      "CREDIT_CARD": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "f1": 1.0,
+       "n_pred": 4,
+       "n_gold": 4
+      },
+      "DATE_OF_BIRTH": {
+       "precision": null,
+       "recall": 0.0,
+       "f1": null,
+       "n_pred": 0,
+       "n_gold": 9
+      },
+      "HEALTH_DATA": {
+       "precision": null,
+       "recall": 0.0,
+       "f1": null,
+       "n_pred": 0,
+       "n_gold": 10
+      },
+      "SECRET": {
+       "precision": null,
+       "recall": 0.0,
+       "f1": null,
+       "n_pred": 0,
+       "n_gold": 12
+      }
+     }
+    },
+    "micro": {
+     "exact": {
+      "precision": 0.9655172413793104,
+      "recall": 0.9655172413793104,
+      "f1": 0.9655172413793104,
+      "n_pred": 145,
+      "n_gold": 145
+     },
+     "overlap": {
+      "precision": 0.9793103448275862,
+      "recall": 0.9793103448275862,
+      "f1": 0.9793103448275862,
+      "n_pred": 145,
+      "n_gold": 145
+     }
+    },
+    "micro_all_types": {
+     "exact": {
+      "precision": 0.9655172413793104,
+      "recall": 0.6896551724137931,
+      "f1": 0.8045977011494253,
+      "n_pred": 145,
+      "n_gold": 203
+     },
+     "overlap": {
+      "precision": 0.9793103448275862,
+      "recall": 0.6995073891625616,
+      "f1": 0.8160919540229885,
+      "n_pred": 145,
+      "n_gold": 203
+     }
+    }
+   },
+   "en": {
+    "per_type": {
+     "exact": {
+      "PERSON": {
+       "precision": 0.9722222222222222,
+       "recall": 0.958904109589041,
+       "f1": 0.9655172413793104,
+       "n_pred": 72,
+       "n_gold": 73
+      },
+      "LOCATION": {
+       "precision": null,
+       "recall": 0.0,
+       "f1": null,
+       "n_pred": 0,
+       "n_gold": 26
+      },
+      "EMAIL": {
+       "precision": 0.92,
+       "recall": 0.92,
+       "f1": 0.92,
+       "n_pred": 25,
+       "n_gold": 25
+      },
+      "PHONE": {
+       "precision": 0.5806451612903226,
+       "recall": 0.6666666666666666,
+       "f1": 0.6206896551724138,
+       "n_pred": 31,
+       "n_gold": 27
+      },
+      "FISCAL_CODE": {
+       "precision": 0.3333333333333333,
+       "recall": 1.0,
+       "f1": 0.5,
+       "n_pred": 6,
+       "n_gold": 2
+      },
+      "VAT_NUMBER": {
+       "precision": 0.5,
+       "recall": 0.5,
+       "f1": 0.5,
+       "n_pred": 4,
+       "n_gold": 4
+      },
+      "IBAN": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "f1": 1.0,
+       "n_pred": 5,
+       "n_gold": 5
+      },
+      "CREDIT_CARD": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "f1": 1.0,
+       "n_pred": 4,
+       "n_gold": 4
+      },
+      "DATE_OF_BIRTH": {
+       "precision": null,
+       "recall": 0.0,
+       "f1": null,
+       "n_pred": 0,
+       "n_gold": 9
+      },
+      "HEALTH_DATA": {
+       "precision": null,
+       "recall": 0.0,
+       "f1": null,
+       "n_pred": 0,
+       "n_gold": 10
+      },
+      "SECRET": {
+       "precision": null,
+       "recall": 0.0,
+       "f1": null,
+       "n_pred": 0,
+       "n_gold": 12
+      }
+     },
+     "overlap": {
+      "PERSON": {
+       "precision": 1.0,
+       "recall": 0.9863013698630136,
+       "f1": 0.993103448275862,
+       "n_pred": 72,
+       "n_gold": 73
+      },
+      "LOCATION": {
+       "precision": null,
+       "recall": 0.0,
+       "f1": null,
+       "n_pred": 0,
+       "n_gold": 26
+      },
+      "EMAIL": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "f1": 1.0,
+       "n_pred": 25,
+       "n_gold": 25
+      },
+      "PHONE": {
+       "precision": 0.8064516129032258,
+       "recall": 0.9259259259259259,
+       "f1": 0.8620689655172414,
+       "n_pred": 31,
+       "n_gold": 27
+      },
+      "FISCAL_CODE": {
+       "precision": 0.3333333333333333,
+       "recall": 1.0,
+       "f1": 0.5,
+       "n_pred": 6,
+       "n_gold": 2
+      },
+      "VAT_NUMBER": {
+       "precision": 0.5,
+       "recall": 0.5,
+       "f1": 0.5,
+       "n_pred": 4,
+       "n_gold": 4
+      },
+      "IBAN": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "f1": 1.0,
+       "n_pred": 5,
+       "n_gold": 5
+      },
+      "CREDIT_CARD": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "f1": 1.0,
+       "n_pred": 4,
+       "n_gold": 4
+      },
+      "DATE_OF_BIRTH": {
+       "precision": null,
+       "recall": 0.0,
+       "f1": null,
+       "n_pred": 0,
+       "n_gold": 9
+      },
+      "HEALTH_DATA": {
+       "precision": null,
+       "recall": 0.0,
+       "f1": null,
+       "n_pred": 0,
+       "n_gold": 10
+      },
+      "SECRET": {
+       "precision": null,
+       "recall": 0.0,
+       "f1": null,
+       "n_pred": 0,
+       "n_gold": 12
+      }
+     }
+    },
+    "micro": {
+     "exact": {
+      "precision": 0.8435374149659864,
+      "recall": 0.8857142857142857,
+      "f1": 0.8641114982578397,
+      "n_pred": 147,
+      "n_gold": 140
+     },
+     "overlap": {
+      "precision": 0.9183673469387755,
+      "recall": 0.9642857142857143,
+      "f1": 0.9407665505226481,
+      "n_pred": 147,
+      "n_gold": 140
+     }
+    },
+    "micro_all_types": {
+     "exact": {
+      "precision": 0.8435374149659864,
+      "recall": 0.6294416243654822,
+      "f1": 0.7209302325581395,
+      "n_pred": 147,
+      "n_gold": 197
+     },
+     "overlap": {
+      "precision": 0.9183673469387755,
+      "recall": 0.6852791878172588,
+      "f1": 0.7848837209302324,
+      "n_pred": 147,
+      "n_gold": 197
+     }
+    }
+   },
+   "latency_ms_mean": 43.592573663861515,
+   "latency_ms_mean_by_lang": {
+    "it": 46.364999430185954,
+    "en": 40.82014789753707
+   },
+   "other_type_masks": {
+    "it": 6,
+    "en": 0
+   },
+   "scored_types": [
+    "PERSON",
+    "EMAIL",
+    "PHONE",
+    "FISCAL_CODE",
+    "VAT_NUMBER",
+    "IBAN",
+    "CREDIT_CARD"
+   ]
+  },
+  "all_types": {
+   "all": {
+    "per_type": {
+     "exact": {
+      "PERSON": {
+       "precision": 0.9861111111111112,
+       "recall": 0.9726027397260274,
+       "f1": 0.9793103448275863,
+       "n_pred": 144,
+       "n_gold": 146
+      },
+      "LOCATION": {
+       "precision": 0.5641025641025641,
+       "recall": 0.41509433962264153,
+       "f1": 0.4782608695652174,
+       "n_pred": 39,
+       "n_gold": 53
+      },
+      "EMAIL": {
+       "precision": 0.9130434782608695,
+       "recall": 0.9130434782608695,
+       "f1": 0.9130434782608695,
+       "n_pred": 46,
+       "n_gold": 46
+      },
+      "PHONE": {
+       "precision": 0.7457627118644068,
+       "recall": 0.8148148148148148,
+       "f1": 0.7787610619469028,
+       "n_pred": 59,
+       "n_gold": 54
+      },
+      "FISCAL_CODE": {
+       "precision": 0.6875,
+       "recall": 1.0,
+       "f1": 0.8148148148148148,
+       "n_pred": 16,
+       "n_gold": 11
+      },
+      "VAT_NUMBER": {
+       "precision": 0.7777777777777778,
+       "recall": 0.7,
+       "f1": 0.7368421052631577,
+       "n_pred": 9,
+       "n_gold": 10
+      },
+      "IBAN": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "f1": 1.0,
+       "n_pred": 10,
+       "n_gold": 10
+      },
+      "CREDIT_CARD": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "f1": 1.0,
+       "n_pred": 8,
+       "n_gold": 8
+      },
+      "DATE_OF_BIRTH": {
+       "precision": 0.9090909090909091,
+       "recall": 0.5555555555555556,
+       "f1": 0.6896551724137931,
+       "n_pred": 11,
+       "n_gold": 18
+      },
+      "HEALTH_DATA": {
+       "precision": null,
+       "recall": 0.0,
+       "f1": null,
+       "n_pred": 0,
+       "n_gold": 20
+      },
+      "SECRET": {
+       "precision": 0.8,
+       "recall": 0.6666666666666666,
+       "f1": 0.7272727272727272,
+       "n_pred": 20,
+       "n_gold": 24
+      }
+     },
+     "overlap": {
+      "PERSON": {
+       "precision": 1.0,
+       "recall": 0.9863013698630136,
+       "f1": 0.993103448275862,
+       "n_pred": 144,
+       "n_gold": 146
+      },
+      "LOCATION": {
+       "precision": 0.8974358974358975,
+       "recall": 0.9056603773584906,
+       "f1": 0.901529380198551,
+       "n_pred": 39,
+       "n_gold": 53
+      },
+      "EMAIL": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "f1": 1.0,
+       "n_pred": 46,
+       "n_gold": 46
+      },
+      "PHONE": {
+       "precision": 0.864406779661017,
+       "recall": 0.9444444444444444,
+       "f1": 0.9026548672566371,
+       "n_pred": 59,
+       "n_gold": 54
+      },
+      "FISCAL_CODE": {
+       "precision": 0.6875,
+       "recall": 1.0,
+       "f1": 0.8148148148148148,
+       "n_pred": 16,
+       "n_gold": 11
+      },
+      "VAT_NUMBER": {
+       "precision": 0.7777777777777778,
+       "recall": 0.7,
+       "f1": 0.7368421052631577,
+       "n_pred": 9,
+       "n_gold": 10
+      },
+      "IBAN": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "f1": 1.0,
+       "n_pred": 10,
+       "n_gold": 10
+      },
+      "CREDIT_CARD": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "f1": 1.0,
+       "n_pred": 8,
+       "n_gold": 8
+      },
+      "DATE_OF_BIRTH": {
+       "precision": 1.0,
+       "recall": 0.6111111111111112,
+       "f1": 0.7586206896551725,
+       "n_pred": 11,
+       "n_gold": 18
+      },
+      "HEALTH_DATA": {
+       "precision": null,
+       "recall": 0.0,
+       "f1": null,
+       "n_pred": 0,
+       "n_gold": 20
+      },
+      "SECRET": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "f1": 1.0,
+       "n_pred": 20,
+       "n_gold": 24
+      }
+     }
+    },
+    "micro": {
+     "exact": {
+      "precision": 0.861878453038674,
+      "recall": 0.78,
+      "f1": 0.8188976377952756,
+      "n_pred": 362,
+      "n_gold": 400
+     },
+     "overlap": {
+      "precision": 0.9475138121546961,
+      "recall": 0.9,
+      "f1": 0.9231459330143541,
+      "n_pred": 362,
+      "n_gold": 400
+     }
+    },
+    "micro_all_types": {
+     "exact": {
+      "precision": 0.861878453038674,
+      "recall": 0.78,
+      "f1": 0.8188976377952756,
+      "n_pred": 362,
+      "n_gold": 400
+     },
+     "overlap": {
+      "precision": 0.9475138121546961,
+      "recall": 0.9,
+      "f1": 0.9231459330143541,
+      "n_pred": 362,
+      "n_gold": 400
+     }
+    }
+   },
+   "it": {
+    "per_type": {
+     "exact": {
+      "PERSON": {
+       "precision": 1.0,
+       "recall": 0.9863013698630136,
+       "f1": 0.993103448275862,
+       "n_pred": 72,
+       "n_gold": 73
+      },
+      "LOCATION": {
+       "precision": 0.5555555555555556,
+       "recall": 0.37037037037037035,
+       "f1": 0.4444444444444445,
+       "n_pred": 18,
+       "n_gold": 27
+      },
+      "EMAIL": {
+       "precision": 0.9047619047619048,
+       "recall": 0.9047619047619048,
+       "f1": 0.9047619047619048,
+       "n_pred": 21,
+       "n_gold": 21
+      },
+      "PHONE": {
+       "precision": 0.9285714285714286,
+       "recall": 0.9629629629629629,
+       "f1": 0.9454545454545454,
+       "n_pred": 28,
+       "n_gold": 27
+      },
+      "FISCAL_CODE": {
+       "precision": 0.9,
+       "recall": 1.0,
+       "f1": 0.9473684210526316,
+       "n_pred": 10,
+       "n_gold": 9
+      },
+      "VAT_NUMBER": {
+       "precision": 1.0,
+       "recall": 0.8333333333333334,
+       "f1": 0.9090909090909091,
+       "n_pred": 5,
+       "n_gold": 6
+      },
+      "IBAN": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "f1": 1.0,
+       "n_pred": 5,
+       "n_gold": 5
+      },
+      "CREDIT_CARD": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "f1": 1.0,
+       "n_pred": 4,
+       "n_gold": 4
+      },
+      "DATE_OF_BIRTH": {
+       "precision": 1.0,
+       "recall": 0.5555555555555556,
+       "f1": 0.7142857142857143,
+       "n_pred": 5,
+       "n_gold": 9
+      },
+      "HEALTH_DATA": {
+       "precision": null,
+       "recall": 0.0,
+       "f1": null,
+       "n_pred": 0,
+       "n_gold": 10
+      },
+      "SECRET": {
+       "precision": 0.8,
+       "recall": 0.6666666666666666,
+       "f1": 0.7272727272727272,
+       "n_pred": 10,
+       "n_gold": 12
+      }
+     },
+     "overlap": {
+      "PERSON": {
+       "precision": 1.0,
+       "recall": 0.9863013698630136,
+       "f1": 0.993103448275862,
+       "n_pred": 72,
+       "n_gold": 73
+      },
+      "LOCATION": {
+       "precision": 0.9444444444444444,
+       "recall": 0.8888888888888888,
+       "f1": 0.9158249158249158,
+       "n_pred": 18,
+       "n_gold": 27
+      },
+      "EMAIL": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "f1": 1.0,
+       "n_pred": 21,
+       "n_gold": 21
+      },
+      "PHONE": {
+       "precision": 0.9285714285714286,
+       "recall": 0.9629629629629629,
+       "f1": 0.9454545454545454,
+       "n_pred": 28,
+       "n_gold": 27
+      },
+      "FISCAL_CODE": {
+       "precision": 0.9,
+       "recall": 1.0,
+       "f1": 0.9473684210526316,
+       "n_pred": 10,
+       "n_gold": 9
+      },
+      "VAT_NUMBER": {
+       "precision": 1.0,
+       "recall": 0.8333333333333334,
+       "f1": 0.9090909090909091,
+       "n_pred": 5,
+       "n_gold": 6
+      },
+      "IBAN": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "f1": 1.0,
+       "n_pred": 5,
+       "n_gold": 5
+      },
+      "CREDIT_CARD": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "f1": 1.0,
+       "n_pred": 4,
+       "n_gold": 4
+      },
+      "DATE_OF_BIRTH": {
+       "precision": 1.0,
+       "recall": 0.5555555555555556,
+       "f1": 0.7142857142857143,
+       "n_pred": 5,
+       "n_gold": 9
+      },
+      "HEALTH_DATA": {
+       "precision": null,
+       "recall": 0.0,
+       "f1": null,
+       "n_pred": 0,
+       "n_gold": 10
+      },
+      "SECRET": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "f1": 1.0,
+       "n_pred": 10,
+       "n_gold": 12
+      }
+     }
+    },
+    "micro": {
+     "exact": {
+      "precision": 0.9157303370786517,
+      "recall": 0.8029556650246306,
+      "f1": 0.8556430446194225,
+      "n_pred": 178,
+      "n_gold": 203
+     },
+     "overlap": {
+      "precision": 0.9775280898876404,
+      "recall": 0.9014778325123153,
+      "f1": 0.9379639448568399,
+      "n_pred": 178,
+      "n_gold": 203
+     }
+    },
+    "micro_all_types": {
+     "exact": {
+      "precision": 0.9157303370786517,
+      "recall": 0.8029556650246306,
+      "f1": 0.8556430446194225,
+      "n_pred": 178,
+      "n_gold": 203
+     },
+     "overlap": {
+      "precision": 0.9775280898876404,
+      "recall": 0.9014778325123153,
+      "f1": 0.9379639448568399,
+      "n_pred": 178,
+      "n_gold": 203
+     }
+    }
+   },
+   "en": {
+    "per_type": {
+     "exact": {
+      "PERSON": {
+       "precision": 0.9722222222222222,
+       "recall": 0.958904109589041,
+       "f1": 0.9655172413793104,
+       "n_pred": 72,
+       "n_gold": 73
+      },
+      "LOCATION": {
+       "precision": 0.5714285714285714,
+       "recall": 0.46153846153846156,
+       "f1": 0.5106382978723405,
+       "n_pred": 21,
+       "n_gold": 26
+      },
+      "EMAIL": {
+       "precision": 0.92,
+       "recall": 0.92,
+       "f1": 0.92,
+       "n_pred": 25,
+       "n_gold": 25
+      },
+      "PHONE": {
+       "precision": 0.5806451612903226,
+       "recall": 0.6666666666666666,
+       "f1": 0.6206896551724138,
+       "n_pred": 31,
+       "n_gold": 27
+      },
+      "FISCAL_CODE": {
+       "precision": 0.3333333333333333,
+       "recall": 1.0,
+       "f1": 0.5,
+       "n_pred": 6,
+       "n_gold": 2
+      },
+      "VAT_NUMBER": {
+       "precision": 0.5,
+       "recall": 0.5,
+       "f1": 0.5,
+       "n_pred": 4,
+       "n_gold": 4
+      },
+      "IBAN": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "f1": 1.0,
+       "n_pred": 5,
+       "n_gold": 5
+      },
+      "CREDIT_CARD": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "f1": 1.0,
+       "n_pred": 4,
+       "n_gold": 4
+      },
+      "DATE_OF_BIRTH": {
+       "precision": 0.8333333333333334,
+       "recall": 0.5555555555555556,
+       "f1": 0.6666666666666667,
+       "n_pred": 6,
+       "n_gold": 9
+      },
+      "HEALTH_DATA": {
+       "precision": null,
+       "recall": 0.0,
+       "f1": null,
+       "n_pred": 0,
+       "n_gold": 10
+      },
+      "SECRET": {
+       "precision": 0.8,
+       "recall": 0.6666666666666666,
+       "f1": 0.7272727272727272,
+       "n_pred": 10,
+       "n_gold": 12
+      }
+     },
+     "overlap": {
+      "PERSON": {
+       "precision": 1.0,
+       "recall": 0.9863013698630136,
+       "f1": 0.993103448275862,
+       "n_pred": 72,
+       "n_gold": 73
+      },
+      "LOCATION": {
+       "precision": 0.8571428571428571,
+       "recall": 0.9230769230769231,
+       "f1": 0.888888888888889,
+       "n_pred": 21,
+       "n_gold": 26
+      },
+      "EMAIL": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "f1": 1.0,
+       "n_pred": 25,
+       "n_gold": 25
+      },
+      "PHONE": {
+       "precision": 0.8064516129032258,
+       "recall": 0.9259259259259259,
+       "f1": 0.8620689655172414,
+       "n_pred": 31,
+       "n_gold": 27
+      },
+      "FISCAL_CODE": {
+       "precision": 0.3333333333333333,
+       "recall": 1.0,
+       "f1": 0.5,
+       "n_pred": 6,
+       "n_gold": 2
+      },
+      "VAT_NUMBER": {
+       "precision": 0.5,
+       "recall": 0.5,
+       "f1": 0.5,
+       "n_pred": 4,
+       "n_gold": 4
+      },
+      "IBAN": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "f1": 1.0,
+       "n_pred": 5,
+       "n_gold": 5
+      },
+      "CREDIT_CARD": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "f1": 1.0,
+       "n_pred": 4,
+       "n_gold": 4
+      },
+      "DATE_OF_BIRTH": {
+       "precision": 1.0,
+       "recall": 0.6666666666666666,
+       "f1": 0.8,
+       "n_pred": 6,
+       "n_gold": 9
+      },
+      "HEALTH_DATA": {
+       "precision": null,
+       "recall": 0.0,
+       "f1": null,
+       "n_pred": 0,
+       "n_gold": 10
+      },
+      "SECRET": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "f1": 1.0,
+       "n_pred": 10,
+       "n_gold": 12
+      }
+     }
+    },
+    "micro": {
+     "exact": {
+      "precision": 0.8097826086956522,
+      "recall": 0.7563451776649747,
+      "f1": 0.7821522309711286,
+      "n_pred": 184,
+      "n_gold": 197
+     },
+     "overlap": {
+      "precision": 0.9184782608695652,
+      "recall": 0.8984771573604061,
+      "f1": 0.9083676227205782,
+      "n_pred": 184,
+      "n_gold": 197
+     }
+    },
+    "micro_all_types": {
+     "exact": {
+      "precision": 0.8097826086956522,
+      "recall": 0.7563451776649747,
+      "f1": 0.7821522309711286,
+      "n_pred": 184,
+      "n_gold": 197
+     },
+     "overlap": {
+      "precision": 0.9184782608695652,
+      "recall": 0.8984771573604061,
+      "f1": 0.9083676227205782,
+      "n_pred": 184,
+      "n_gold": 197
+     }
+    }
+   },
+   "latency_ms_mean": 40.82306023124924,
+   "latency_ms_mean_by_lang": {
+    "it": 40.17162596290113,
+    "en": 41.474494499597334
+   },
+   "other_type_masks": {
+    "it": 6,
+    "en": 0
+   },
+   "scored_types": [
+    "PERSON",
+    "LOCATION",
+    "EMAIL",
+    "PHONE",
+    "FISCAL_CODE",
+    "VAT_NUMBER",
+    "IBAN",
+    "CREDIT_CARD",
+    "DATE_OF_BIRTH",
+    "HEALTH_DATA",
+    "SECRET"
+   ]
+  },
+  "meta": {
+   "load_seconds": 0.9,
+   "rss_mb_after_run": 1005
+  }
+ },
+ "bardsai-int8": {
+  "default": {
+   "all": {
+    "per_type": {
+     "exact": {
+      "PERSON": {
+       "precision": 0.9790209790209791,
+       "recall": 0.958904109589041,
+       "f1": 0.9688581314878892,
+       "n_pred": 143,
+       "n_gold": 146
+      },
+      "LOCATION": {
+       "precision": null,
+       "recall": 0.0,
+       "f1": null,
+       "n_pred": 0,
+       "n_gold": 53
+      },
+      "EMAIL": {
+       "precision": 0.9130434782608695,
+       "recall": 0.9130434782608695,
+       "f1": 0.9130434782608695,
+       "n_pred": 46,
+       "n_gold": 46
+      },
+      "PHONE": {
+       "precision": 0.7258064516129032,
+       "recall": 0.8333333333333334,
+       "f1": 0.7758620689655172,
+       "n_pred": 62,
+       "n_gold": 54
+      },
+      "FISCAL_CODE": {
+       "precision": 0.6875,
+       "recall": 1.0,
+       "f1": 0.8148148148148148,
+       "n_pred": 16,
+       "n_gold": 11
+      },
+      "VAT_NUMBER": {
+       "precision": 0.75,
+       "recall": 0.6,
+       "f1": 0.6666666666666665,
+       "n_pred": 8,
+       "n_gold": 10
+      },
+      "IBAN": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "f1": 1.0,
+       "n_pred": 10,
+       "n_gold": 10
+      },
+      "CREDIT_CARD": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "f1": 1.0,
+       "n_pred": 8,
+       "n_gold": 8
+      },
+      "DATE_OF_BIRTH": {
+       "precision": null,
+       "recall": 0.0,
+       "f1": null,
+       "n_pred": 0,
+       "n_gold": 18
+      },
+      "HEALTH_DATA": {
+       "precision": null,
+       "recall": 0.0,
+       "f1": null,
+       "n_pred": 0,
+       "n_gold": 20
+      },
+      "SECRET": {
+       "precision": null,
+       "recall": 0.0,
+       "f1": null,
+       "n_pred": 0,
+       "n_gold": 24
+      }
+     },
+     "overlap": {
+      "PERSON": {
+       "precision": 0.993006993006993,
+       "recall": 0.9726027397260274,
+       "f1": 0.9826989619377163,
+       "n_pred": 143,
+       "n_gold": 146
+      },
+      "LOCATION": {
+       "precision": null,
+       "recall": 0.0,
+       "f1": null,
+       "n_pred": 0,
+       "n_gold": 53
+      },
+      "EMAIL": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "f1": 1.0,
+       "n_pred": 46,
+       "n_gold": 46
+      },
+      "PHONE": {
+       "precision": 0.8387096774193549,
+       "recall": 0.9629629629629629,
+       "f1": 0.896551724137931,
+       "n_pred": 62,
+       "n_gold": 54
+      },
+      "FISCAL_CODE": {
+       "precision": 0.6875,
+       "recall": 1.0,
+       "f1": 0.8148148148148148,
+       "n_pred": 16,
+       "n_gold": 11
+      },
+      "VAT_NUMBER": {
+       "precision": 0.75,
+       "recall": 0.6,
+       "f1": 0.6666666666666665,
+       "n_pred": 8,
+       "n_gold": 10
+      },
+      "IBAN": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "f1": 1.0,
+       "n_pred": 10,
+       "n_gold": 10
+      },
+      "CREDIT_CARD": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "f1": 1.0,
+       "n_pred": 8,
+       "n_gold": 8
+      },
+      "DATE_OF_BIRTH": {
+       "precision": null,
+       "recall": 0.0,
+       "f1": null,
+       "n_pred": 0,
+       "n_gold": 18
+      },
+      "HEALTH_DATA": {
+       "precision": null,
+       "recall": 0.0,
+       "f1": null,
+       "n_pred": 0,
+       "n_gold": 20
+      },
+      "SECRET": {
+       "precision": null,
+       "recall": 0.0,
+       "f1": null,
+       "n_pred": 0,
+       "n_gold": 24
+      }
+     }
+    },
+    "micro": {
+     "exact": {
+      "precision": 0.89419795221843,
+      "recall": 0.9192982456140351,
+      "f1": 0.9065743944636678,
+      "n_pred": 293,
+      "n_gold": 285
+     },
+     "overlap": {
+      "precision": 0.9385665529010239,
+      "recall": 0.9649122807017544,
+      "f1": 0.9515570934256056,
+      "n_pred": 293,
+      "n_gold": 285
+     }
+    },
+    "micro_all_types": {
+     "exact": {
+      "precision": 0.89419795221843,
+      "recall": 0.655,
+      "f1": 0.7561327561327562,
+      "n_pred": 293,
+      "n_gold": 400
+     },
+     "overlap": {
+      "precision": 0.9385665529010239,
+      "recall": 0.6875,
+      "f1": 0.7936507936507936,
+      "n_pred": 293,
+      "n_gold": 400
+     }
+    }
+   },
+   "it": {
+    "per_type": {
+     "exact": {
+      "PERSON": {
+       "precision": 0.9863013698630136,
+       "recall": 0.9863013698630136,
+       "f1": 0.9863013698630136,
+       "n_pred": 73,
+       "n_gold": 73
+      },
+      "LOCATION": {
+       "precision": null,
+       "recall": 0.0,
+       "f1": null,
+       "n_pred": 0,
+       "n_gold": 27
+      },
+      "EMAIL": {
+       "precision": 0.9047619047619048,
+       "recall": 0.9047619047619048,
+       "f1": 0.9047619047619048,
+       "n_pred": 21,
+       "n_gold": 21
+      },
+      "PHONE": {
+       "precision": 0.84375,
+       "recall": 1.0,
+       "f1": 0.9152542372881356,
+       "n_pred": 32,
+       "n_gold": 27
+      },
+      "FISCAL_CODE": {
+       "precision": 0.9,
+       "recall": 1.0,
+       "f1": 0.9473684210526316,
+       "n_pred": 10,
+       "n_gold": 9
+      },
+      "VAT_NUMBER": {
+       "precision": 1.0,
+       "recall": 0.6666666666666666,
+       "f1": 0.8,
+       "n_pred": 4,
+       "n_gold": 6
+      },
+      "IBAN": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "f1": 1.0,
+       "n_pred": 5,
+       "n_gold": 5
+      },
+      "CREDIT_CARD": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "f1": 1.0,
+       "n_pred": 4,
+       "n_gold": 4
+      },
+      "DATE_OF_BIRTH": {
+       "precision": null,
+       "recall": 0.0,
+       "f1": null,
+       "n_pred": 0,
+       "n_gold": 9
+      },
+      "HEALTH_DATA": {
+       "precision": null,
+       "recall": 0.0,
+       "f1": null,
+       "n_pred": 0,
+       "n_gold": 10
+      },
+      "SECRET": {
+       "precision": null,
+       "recall": 0.0,
+       "f1": null,
+       "n_pred": 0,
+       "n_gold": 12
+      }
+     },
+     "overlap": {
+      "PERSON": {
+       "precision": 0.9863013698630136,
+       "recall": 0.9863013698630136,
+       "f1": 0.9863013698630136,
+       "n_pred": 73,
+       "n_gold": 73
+      },
+      "LOCATION": {
+       "precision": null,
+       "recall": 0.0,
+       "f1": null,
+       "n_pred": 0,
+       "n_gold": 27
+      },
+      "EMAIL": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "f1": 1.0,
+       "n_pred": 21,
+       "n_gold": 21
+      },
+      "PHONE": {
+       "precision": 0.84375,
+       "recall": 1.0,
+       "f1": 0.9152542372881356,
+       "n_pred": 32,
+       "n_gold": 27
+      },
+      "FISCAL_CODE": {
+       "precision": 0.9,
+       "recall": 1.0,
+       "f1": 0.9473684210526316,
+       "n_pred": 10,
+       "n_gold": 9
+      },
+      "VAT_NUMBER": {
+       "precision": 1.0,
+       "recall": 0.6666666666666666,
+       "f1": 0.8,
+       "n_pred": 4,
+       "n_gold": 6
+      },
+      "IBAN": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "f1": 1.0,
+       "n_pred": 5,
+       "n_gold": 5
+      },
+      "CREDIT_CARD": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "f1": 1.0,
+       "n_pred": 4,
+       "n_gold": 4
+      },
+      "DATE_OF_BIRTH": {
+       "precision": null,
+       "recall": 0.0,
+       "f1": null,
+       "n_pred": 0,
+       "n_gold": 9
+      },
+      "HEALTH_DATA": {
+       "precision": null,
+       "recall": 0.0,
+       "f1": null,
+       "n_pred": 0,
+       "n_gold": 10
+      },
+      "SECRET": {
+       "precision": null,
+       "recall": 0.0,
+       "f1": null,
+       "n_pred": 0,
+       "n_gold": 12
+      }
+     }
+    },
+    "micro": {
+     "exact": {
+      "precision": 0.9395973154362416,
+      "recall": 0.9655172413793104,
+      "f1": 0.9523809523809523,
+      "n_pred": 149,
+      "n_gold": 145
+     },
+     "overlap": {
+      "precision": 0.9530201342281879,
+      "recall": 0.9793103448275862,
+      "f1": 0.9659863945578231,
+      "n_pred": 149,
+      "n_gold": 145
+     }
+    },
+    "micro_all_types": {
+     "exact": {
+      "precision": 0.9395973154362416,
+      "recall": 0.6896551724137931,
+      "f1": 0.7954545454545454,
+      "n_pred": 149,
+      "n_gold": 203
+     },
+     "overlap": {
+      "precision": 0.9530201342281879,
+      "recall": 0.6995073891625616,
+      "f1": 0.8068181818181819,
+      "n_pred": 149,
+      "n_gold": 203
+     }
+    }
+   },
+   "en": {
+    "per_type": {
+     "exact": {
+      "PERSON": {
+       "precision": 0.9714285714285714,
+       "recall": 0.9315068493150684,
+       "f1": 0.9510489510489512,
+       "n_pred": 70,
+       "n_gold": 73
+      },
+      "LOCATION": {
+       "precision": null,
+       "recall": 0.0,
+       "f1": null,
+       "n_pred": 0,
+       "n_gold": 26
+      },
+      "EMAIL": {
+       "precision": 0.92,
+       "recall": 0.92,
+       "f1": 0.92,
+       "n_pred": 25,
+       "n_gold": 25
+      },
+      "PHONE": {
+       "precision": 0.6,
+       "recall": 0.6666666666666666,
+       "f1": 0.631578947368421,
+       "n_pred": 30,
+       "n_gold": 27
+      },
+      "FISCAL_CODE": {
+       "precision": 0.3333333333333333,
+       "recall": 1.0,
+       "f1": 0.5,
+       "n_pred": 6,
+       "n_gold": 2
+      },
+      "VAT_NUMBER": {
+       "precision": 0.5,
+       "recall": 0.5,
+       "f1": 0.5,
+       "n_pred": 4,
+       "n_gold": 4
+      },
+      "IBAN": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "f1": 1.0,
+       "n_pred": 5,
+       "n_gold": 5
+      },
+      "CREDIT_CARD": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "f1": 1.0,
+       "n_pred": 4,
+       "n_gold": 4
+      },
+      "DATE_OF_BIRTH": {
+       "precision": null,
+       "recall": 0.0,
+       "f1": null,
+       "n_pred": 0,
+       "n_gold": 9
+      },
+      "HEALTH_DATA": {
+       "precision": null,
+       "recall": 0.0,
+       "f1": null,
+       "n_pred": 0,
+       "n_gold": 10
+      },
+      "SECRET": {
+       "precision": null,
+       "recall": 0.0,
+       "f1": null,
+       "n_pred": 0,
+       "n_gold": 12
+      }
+     },
+     "overlap": {
+      "PERSON": {
+       "precision": 1.0,
+       "recall": 0.958904109589041,
+       "f1": 0.9790209790209791,
+       "n_pred": 70,
+       "n_gold": 73
+      },
+      "LOCATION": {
+       "precision": null,
+       "recall": 0.0,
+       "f1": null,
+       "n_pred": 0,
+       "n_gold": 26
+      },
+      "EMAIL": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "f1": 1.0,
+       "n_pred": 25,
+       "n_gold": 25
+      },
+      "PHONE": {
+       "precision": 0.8333333333333334,
+       "recall": 0.9259259259259259,
+       "f1": 0.8771929824561403,
+       "n_pred": 30,
+       "n_gold": 27
+      },
+      "FISCAL_CODE": {
+       "precision": 0.3333333333333333,
+       "recall": 1.0,
+       "f1": 0.5,
+       "n_pred": 6,
+       "n_gold": 2
+      },
+      "VAT_NUMBER": {
+       "precision": 0.5,
+       "recall": 0.5,
+       "f1": 0.5,
+       "n_pred": 4,
+       "n_gold": 4
+      },
+      "IBAN": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "f1": 1.0,
+       "n_pred": 5,
+       "n_gold": 5
+      },
+      "CREDIT_CARD": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "f1": 1.0,
+       "n_pred": 4,
+       "n_gold": 4
+      },
+      "DATE_OF_BIRTH": {
+       "precision": null,
+       "recall": 0.0,
+       "f1": null,
+       "n_pred": 0,
+       "n_gold": 9
+      },
+      "HEALTH_DATA": {
+       "precision": null,
+       "recall": 0.0,
+       "f1": null,
+       "n_pred": 0,
+       "n_gold": 10
+      },
+      "SECRET": {
+       "precision": null,
+       "recall": 0.0,
+       "f1": null,
+       "n_pred": 0,
+       "n_gold": 12
+      }
+     }
+    },
+    "micro": {
+     "exact": {
+      "precision": 0.8472222222222222,
+      "recall": 0.8714285714285714,
+      "f1": 0.8591549295774648,
+      "n_pred": 144,
+      "n_gold": 140
+     },
+     "overlap": {
+      "precision": 0.9236111111111112,
+      "recall": 0.95,
+      "f1": 0.9366197183098592,
+      "n_pred": 144,
+      "n_gold": 140
+     }
+    },
+    "micro_all_types": {
+     "exact": {
+      "precision": 0.8472222222222222,
+      "recall": 0.6192893401015228,
+      "f1": 0.7155425219941349,
+      "n_pred": 144,
+      "n_gold": 197
+     },
+     "overlap": {
+      "precision": 0.9236111111111112,
+      "recall": 0.6751269035532995,
+      "f1": 0.780058651026393,
+      "n_pred": 144,
+      "n_gold": 197
+     }
+    }
+   },
+   "latency_ms_mean": 44.90466511782781,
+   "latency_ms_mean_by_lang": {
+    "it": 46.524882103634496,
+    "en": 43.284448132021126
+   },
+   "other_type_masks": {
+    "it": 4,
+    "en": 0
+   },
+   "scored_types": [
+    "PERSON",
+    "EMAIL",
+    "PHONE",
+    "FISCAL_CODE",
+    "VAT_NUMBER",
+    "IBAN",
+    "CREDIT_CARD"
+   ]
+  },
+  "all_types": {
+   "all": {
+    "per_type": {
+     "exact": {
+      "PERSON": {
+       "precision": 0.9790209790209791,
+       "recall": 0.958904109589041,
+       "f1": 0.9688581314878892,
+       "n_pred": 143,
+       "n_gold": 146
+      },
+      "LOCATION": {
+       "precision": 0.5853658536585366,
+       "recall": 0.4528301886792453,
+       "f1": 0.5106382978723404,
+       "n_pred": 41,
+       "n_gold": 53
+      },
+      "EMAIL": {
+       "precision": 0.9130434782608695,
+       "recall": 0.9130434782608695,
+       "f1": 0.9130434782608695,
+       "n_pred": 46,
+       "n_gold": 46
+      },
+      "PHONE": {
+       "precision": 0.7258064516129032,
+       "recall": 0.8333333333333334,
+       "f1": 0.7758620689655172,
+       "n_pred": 62,
+       "n_gold": 54
+      },
+      "FISCAL_CODE": {
+       "precision": 0.6875,
+       "recall": 1.0,
+       "f1": 0.8148148148148148,
+       "n_pred": 16,
+       "n_gold": 11
+      },
+      "VAT_NUMBER": {
+       "precision": 0.75,
+       "recall": 0.6,
+       "f1": 0.6666666666666665,
+       "n_pred": 8,
+       "n_gold": 10
+      },
+      "IBAN": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "f1": 1.0,
+       "n_pred": 10,
+       "n_gold": 10
+      },
+      "CREDIT_CARD": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "f1": 1.0,
+       "n_pred": 8,
+       "n_gold": 8
+      },
+      "DATE_OF_BIRTH": {
+       "precision": 1.0,
+       "recall": 0.6111111111111112,
+       "f1": 0.7586206896551725,
+       "n_pred": 11,
+       "n_gold": 18
+      },
+      "HEALTH_DATA": {
+       "precision": null,
+       "recall": 0.0,
+       "f1": null,
+       "n_pred": 0,
+       "n_gold": 20
+      },
+      "SECRET": {
+       "precision": 0.8,
+       "recall": 0.6666666666666666,
+       "f1": 0.7272727272727272,
+       "n_pred": 20,
+       "n_gold": 24
+      }
+     },
+     "overlap": {
+      "PERSON": {
+       "precision": 0.993006993006993,
+       "recall": 0.9726027397260274,
+       "f1": 0.9826989619377163,
+       "n_pred": 143,
+       "n_gold": 146
+      },
+      "LOCATION": {
+       "precision": 0.9024390243902439,
+       "recall": 0.9433962264150944,
+       "f1": 0.9224632261281476,
+       "n_pred": 41,
+       "n_gold": 53
+      },
+      "EMAIL": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "f1": 1.0,
+       "n_pred": 46,
+       "n_gold": 46
+      },
+      "PHONE": {
+       "precision": 0.8387096774193549,
+       "recall": 0.9629629629629629,
+       "f1": 0.896551724137931,
+       "n_pred": 62,
+       "n_gold": 54
+      },
+      "FISCAL_CODE": {
+       "precision": 0.6875,
+       "recall": 1.0,
+       "f1": 0.8148148148148148,
+       "n_pred": 16,
+       "n_gold": 11
+      },
+      "VAT_NUMBER": {
+       "precision": 0.75,
+       "recall": 0.6,
+       "f1": 0.6666666666666665,
+       "n_pred": 8,
+       "n_gold": 10
+      },
+      "IBAN": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "f1": 1.0,
+       "n_pred": 10,
+       "n_gold": 10
+      },
+      "CREDIT_CARD": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "f1": 1.0,
+       "n_pred": 8,
+       "n_gold": 8
+      },
+      "DATE_OF_BIRTH": {
+       "precision": 1.0,
+       "recall": 0.6111111111111112,
+       "f1": 0.7586206896551725,
+       "n_pred": 11,
+       "n_gold": 18
+      },
+      "HEALTH_DATA": {
+       "precision": null,
+       "recall": 0.0,
+       "f1": null,
+       "n_pred": 0,
+       "n_gold": 20
+      },
+      "SECRET": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "f1": 1.0,
+       "n_pred": 20,
+       "n_gold": 24
+      }
+     }
+    },
+    "micro": {
+     "exact": {
+      "precision": 0.8575342465753425,
+      "recall": 0.7825,
+      "f1": 0.8183006535947713,
+      "n_pred": 365,
+      "n_gold": 400
+     },
+     "overlap": {
+      "precision": 0.9397260273972603,
+      "recall": 0.9,
+      "f1": 0.9194341027550262,
+      "n_pred": 365,
+      "n_gold": 400
+     }
+    },
+    "micro_all_types": {
+     "exact": {
+      "precision": 0.8575342465753425,
+      "recall": 0.7825,
+      "f1": 0.8183006535947713,
+      "n_pred": 365,
+      "n_gold": 400
+     },
+     "overlap": {
+      "precision": 0.9397260273972603,
+      "recall": 0.9,
+      "f1": 0.9194341027550262,
+      "n_pred": 365,
+      "n_gold": 400
+     }
+    }
+   },
+   "it": {
+    "per_type": {
+     "exact": {
+      "PERSON": {
+       "precision": 0.9863013698630136,
+       "recall": 0.9863013698630136,
+       "f1": 0.9863013698630136,
+       "n_pred": 73,
+       "n_gold": 73
+      },
+      "LOCATION": {
+       "precision": 0.5555555555555556,
+       "recall": 0.37037037037037035,
+       "f1": 0.4444444444444445,
+       "n_pred": 18,
+       "n_gold": 27
+      },
+      "EMAIL": {
+       "precision": 0.9047619047619048,
+       "recall": 0.9047619047619048,
+       "f1": 0.9047619047619048,
+       "n_pred": 21,
+       "n_gold": 21
+      },
+      "PHONE": {
+       "precision": 0.84375,
+       "recall": 1.0,
+       "f1": 0.9152542372881356,
+       "n_pred": 32,
+       "n_gold": 27
+      },
+      "FISCAL_CODE": {
+       "precision": 0.9,
+       "recall": 1.0,
+       "f1": 0.9473684210526316,
+       "n_pred": 10,
+       "n_gold": 9
+      },
+      "VAT_NUMBER": {
+       "precision": 1.0,
+       "recall": 0.6666666666666666,
+       "f1": 0.8,
+       "n_pred": 4,
+       "n_gold": 6
+      },
+      "IBAN": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "f1": 1.0,
+       "n_pred": 5,
+       "n_gold": 5
+      },
+      "CREDIT_CARD": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "f1": 1.0,
+       "n_pred": 4,
+       "n_gold": 4
+      },
+      "DATE_OF_BIRTH": {
+       "precision": 1.0,
+       "recall": 0.6666666666666666,
+       "f1": 0.8,
+       "n_pred": 6,
+       "n_gold": 9
+      },
+      "HEALTH_DATA": {
+       "precision": null,
+       "recall": 0.0,
+       "f1": null,
+       "n_pred": 0,
+       "n_gold": 10
+      },
+      "SECRET": {
+       "precision": 0.8,
+       "recall": 0.6666666666666666,
+       "f1": 0.7272727272727272,
+       "n_pred": 10,
+       "n_gold": 12
+      }
+     },
+     "overlap": {
+      "PERSON": {
+       "precision": 0.9863013698630136,
+       "recall": 0.9863013698630136,
+       "f1": 0.9863013698630136,
+       "n_pred": 73,
+       "n_gold": 73
+      },
+      "LOCATION": {
+       "precision": 0.9444444444444444,
+       "recall": 0.8888888888888888,
+       "f1": 0.9158249158249158,
+       "n_pred": 18,
+       "n_gold": 27
+      },
+      "EMAIL": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "f1": 1.0,
+       "n_pred": 21,
+       "n_gold": 21
+      },
+      "PHONE": {
+       "precision": 0.84375,
+       "recall": 1.0,
+       "f1": 0.9152542372881356,
+       "n_pred": 32,
+       "n_gold": 27
+      },
+      "FISCAL_CODE": {
+       "precision": 0.9,
+       "recall": 1.0,
+       "f1": 0.9473684210526316,
+       "n_pred": 10,
+       "n_gold": 9
+      },
+      "VAT_NUMBER": {
+       "precision": 1.0,
+       "recall": 0.6666666666666666,
+       "f1": 0.8,
+       "n_pred": 4,
+       "n_gold": 6
+      },
+      "IBAN": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "f1": 1.0,
+       "n_pred": 5,
+       "n_gold": 5
+      },
+      "CREDIT_CARD": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "f1": 1.0,
+       "n_pred": 4,
+       "n_gold": 4
+      },
+      "DATE_OF_BIRTH": {
+       "precision": 1.0,
+       "recall": 0.6666666666666666,
+       "f1": 0.8,
+       "n_pred": 6,
+       "n_gold": 9
+      },
+      "HEALTH_DATA": {
+       "precision": null,
+       "recall": 0.0,
+       "f1": null,
+       "n_pred": 0,
+       "n_gold": 10
+      },
+      "SECRET": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "f1": 1.0,
+       "n_pred": 10,
+       "n_gold": 12
+      }
+     }
+    },
+    "micro": {
+     "exact": {
+      "precision": 0.8961748633879781,
+      "recall": 0.8078817733990148,
+      "f1": 0.849740932642487,
+      "n_pred": 183,
+      "n_gold": 203
+     },
+     "overlap": {
+      "precision": 0.9562841530054644,
+      "recall": 0.9064039408866995,
+      "f1": 0.9306761853837593,
+      "n_pred": 183,
+      "n_gold": 203
+     }
+    },
+    "micro_all_types": {
+     "exact": {
+      "precision": 0.8961748633879781,
+      "recall": 0.8078817733990148,
+      "f1": 0.849740932642487,
+      "n_pred": 183,
+      "n_gold": 203
+     },
+     "overlap": {
+      "precision": 0.9562841530054644,
+      "recall": 0.9064039408866995,
+      "f1": 0.9306761853837593,
+      "n_pred": 183,
+      "n_gold": 203
+     }
+    }
+   },
+   "en": {
+    "per_type": {
+     "exact": {
+      "PERSON": {
+       "precision": 0.9714285714285714,
+       "recall": 0.9315068493150684,
+       "f1": 0.9510489510489512,
+       "n_pred": 70,
+       "n_gold": 73
+      },
+      "LOCATION": {
+       "precision": 0.6086956521739131,
+       "recall": 0.5384615384615384,
+       "f1": 0.5714285714285715,
+       "n_pred": 23,
+       "n_gold": 26
+      },
+      "EMAIL": {
+       "precision": 0.92,
+       "recall": 0.92,
+       "f1": 0.92,
+       "n_pred": 25,
+       "n_gold": 25
+      },
+      "PHONE": {
+       "precision": 0.6,
+       "recall": 0.6666666666666666,
+       "f1": 0.631578947368421,
+       "n_pred": 30,
+       "n_gold": 27
+      },
+      "FISCAL_CODE": {
+       "precision": 0.3333333333333333,
+       "recall": 1.0,
+       "f1": 0.5,
+       "n_pred": 6,
+       "n_gold": 2
+      },
+      "VAT_NUMBER": {
+       "precision": 0.5,
+       "recall": 0.5,
+       "f1": 0.5,
+       "n_pred": 4,
+       "n_gold": 4
+      },
+      "IBAN": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "f1": 1.0,
+       "n_pred": 5,
+       "n_gold": 5
+      },
+      "CREDIT_CARD": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "f1": 1.0,
+       "n_pred": 4,
+       "n_gold": 4
+      },
+      "DATE_OF_BIRTH": {
+       "precision": 1.0,
+       "recall": 0.5555555555555556,
+       "f1": 0.7142857142857143,
+       "n_pred": 5,
+       "n_gold": 9
+      },
+      "HEALTH_DATA": {
+       "precision": null,
+       "recall": 0.0,
+       "f1": null,
+       "n_pred": 0,
+       "n_gold": 10
+      },
+      "SECRET": {
+       "precision": 0.8,
+       "recall": 0.6666666666666666,
+       "f1": 0.7272727272727272,
+       "n_pred": 10,
+       "n_gold": 12
+      }
+     },
+     "overlap": {
+      "PERSON": {
+       "precision": 1.0,
+       "recall": 0.958904109589041,
+       "f1": 0.9790209790209791,
+       "n_pred": 70,
+       "n_gold": 73
+      },
+      "LOCATION": {
+       "precision": 0.8695652173913043,
+       "recall": 1.0,
+       "f1": 0.9302325581395349,
+       "n_pred": 23,
+       "n_gold": 26
+      },
+      "EMAIL": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "f1": 1.0,
+       "n_pred": 25,
+       "n_gold": 25
+      },
+      "PHONE": {
+       "precision": 0.8333333333333334,
+       "recall": 0.9259259259259259,
+       "f1": 0.8771929824561403,
+       "n_pred": 30,
+       "n_gold": 27
+      },
+      "FISCAL_CODE": {
+       "precision": 0.3333333333333333,
+       "recall": 1.0,
+       "f1": 0.5,
+       "n_pred": 6,
+       "n_gold": 2
+      },
+      "VAT_NUMBER": {
+       "precision": 0.5,
+       "recall": 0.5,
+       "f1": 0.5,
+       "n_pred": 4,
+       "n_gold": 4
+      },
+      "IBAN": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "f1": 1.0,
+       "n_pred": 5,
+       "n_gold": 5
+      },
+      "CREDIT_CARD": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "f1": 1.0,
+       "n_pred": 4,
+       "n_gold": 4
+      },
+      "DATE_OF_BIRTH": {
+       "precision": 1.0,
+       "recall": 0.5555555555555556,
+       "f1": 0.7142857142857143,
+       "n_pred": 5,
+       "n_gold": 9
+      },
+      "HEALTH_DATA": {
+       "precision": null,
+       "recall": 0.0,
+       "f1": null,
+       "n_pred": 0,
+       "n_gold": 10
+      },
+      "SECRET": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "f1": 1.0,
+       "n_pred": 10,
+       "n_gold": 12
+      }
+     }
+    },
+    "micro": {
+     "exact": {
+      "precision": 0.8186813186813187,
+      "recall": 0.7563451776649747,
+      "f1": 0.7862796833773088,
+      "n_pred": 182,
+      "n_gold": 197
+     },
+     "overlap": {
+      "precision": 0.9230769230769231,
+      "recall": 0.8934010152284264,
+      "f1": 0.9079965606190886,
+      "n_pred": 182,
+      "n_gold": 197
+     }
+    },
+    "micro_all_types": {
+     "exact": {
+      "precision": 0.8186813186813187,
+      "recall": 0.7563451776649747,
+      "f1": 0.7862796833773088,
+      "n_pred": 182,
+      "n_gold": 197
+     },
+     "overlap": {
+      "precision": 0.9230769230769231,
+      "recall": 0.8934010152284264,
+      "f1": 0.9079965606190886,
+      "n_pred": 182,
+      "n_gold": 197
+     }
+    }
+   },
+   "latency_ms_mean": 44.201659777616264,
+   "latency_ms_mean_by_lang": {
+    "it": 44.78027238567337,
+    "en": 43.62304716955916
+   },
+   "other_type_masks": {
+    "it": 4,
+    "en": 0
+   },
+   "scored_types": [
+    "PERSON",
+    "LOCATION",
+    "EMAIL",
+    "PHONE",
+    "FISCAL_CODE",
+    "VAT_NUMBER",
+    "IBAN",
+    "CREDIT_CARD",
+    "DATE_OF_BIRTH",
+    "HEALTH_DATA",
+    "SECRET"
+   ]
+  },
+  "meta": {
+   "load_seconds": 2.2,
+   "rss_mb_after_run": 953
   }
  }
 }

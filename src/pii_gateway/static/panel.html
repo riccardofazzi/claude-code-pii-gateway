@@ -462,7 +462,11 @@
         <div class="note" id="spacyStatus"></div></div>
         <div class="opt"><label class="ent"><input type="radio" name="engine" value="gliner"> GLiNER2-PII multilingual <small>(more accurate, slower)</small></label>
         <div class="note" id="glinerStatus"></div></div>
-        <div id="glinerHelp"></div>
+        <div class="opt"><label class="ent"><input type="radio" name="engine" value="bardsai"> bards.ai EU PII, 24 languages <small>(ModernBERT, full precision)</small></label>
+        <div class="note" id="bardsaiStatus"></div></div>
+        <div class="opt"><label class="ent"><input type="radio" name="engine" value="bardsai-int8"> bards.ai EU PII, int8 <small>(same model quantized: smaller and faster)</small></label>
+        <div class="note" id="bardsai-int8Status"></div></div>
+        <div id="engineHelp"></div>
       </div>
       <h3>Which data to hide</h3>
       <div id="entities"></div>
@@ -1315,11 +1319,15 @@ function drawEngine(m) {
   const timing = k => m.timings[k].avg_ms != null ? `average time ${m.timings[k].avg_ms} ms (${m.timings[k].analyses} analyses)` : "average time: no analysis yet";
   document.querySelectorAll("input[name=engine]").forEach(r => { r.checked = r.value === m.selected; });
   $("spacyStatus").textContent = "ready · " + timing("spacy") + (m.effective === "spacy" ? " · in use" : "");
-  const st = m.gliner, names = { not_installed: "not installed", not_loaded: "not loaded yet", loading: "loading", ready: "ready", error: "error" };
-  $("glinerStatus").innerHTML = `<b>${names[st] || st}</b>` + (st === "ready" ? " · " + timing("gliner") + (m.effective === "gliner" ? " · in use" : "") : "") +
-    (st === "loading" ? " · about 15 seconds the first time, meanwhile I use spaCy" : "") + (st === "error" ? " · " + esc(m.error || "") : "");
-  $("glinerHelp").innerHTML = st === "not_installed"
-    ? `<div class="notice">GLiNER is not installed. Close the gateway and restart it with <code>${esc(m.gliner_command)}</code>. Until it is ready the gateway uses spaCy.</div>` : "";
+  const names = { not_installed: "not installed", not_loaded: "not loaded yet", loading: "loading", ready: "ready", error: "error" };
+  const help = [];
+  for (const [id, e] of Object.entries(m.engines)) {
+    $(id + "Status").innerHTML = `<b>${names[e.state] || e.state}</b>` + (e.state === "ready" ? ` · loaded in ${e.load_seconds} s · ` + timing(id) + (m.effective === id ? " · in use" : "") : "") +
+      (e.state === "loading" ? " · about 15 seconds the first time, meanwhile I use spaCy" : "") + (e.state === "error" ? " · " + esc(e.error || "") : "");
+    if (e.state === "not_installed" && !help.some(h => h.includes(e.command)))
+      help.push(`<div class="notice">${ENGINE_LONG_NAMES[id]} is not installed. Close the gateway and restart it with <code>${esc(e.command)}</code>. Until it is ready the gateway uses spaCy.</div>`);
+  }
+  $("engineHelp").innerHTML = help.join("");
 }
 document.querySelectorAll("input[name=engine]").forEach(r => r.onchange = async () => {
   await fetch("/api/config", { method:"POST", headers:{"content-type":"application/json"}, body: JSON.stringify({ engine: r.value }) });
@@ -1354,8 +1362,8 @@ $("tryBtn").onclick = async () => {
   await save();
   const r = await (await fetch("/api/try", { method:"POST", headers:{"content-type":"application/json"}, body: JSON.stringify({ text: $("tryText").value }) })).json();
   $("tryResult").innerHTML = highlight(r.result);
-  $("tryInfo").textContent = "engine: " + (r.engine === "gliner" ? "GLiNER2-PII" : "spaCy Italian") + " · " + r.ms + " ms" +
-    (r.selected_engine === "gliner" && r.engine !== "gliner" ? " (GLiNER is not ready yet: " + r.gliner_state + ")" : "");
+  $("tryInfo").textContent = "engine: " + (ENGINE_LONG_NAMES[r.engine] || r.engine) + " · " + r.ms + " ms" +
+    (r.selected_engine !== r.engine ? " (" + (ENGINE_LONG_NAMES[r.selected_engine] || r.selected_engine) + " is not ready yet: " + r.selected_state + ")" : "");
   $("tryTable").innerHTML = "<tr><th>Found</th><th>Type</th><th>Confidence</th><th>Outcome</th></tr>" +
     r.entities.map(e => `<tr><td>${esc(e.value)}</td><td>${e.type}</td><td>${e.score}</td><td class="${e.outcome === "masked" ? "outcome-masked" : "outcome-other"}">${e.outcome}</td></tr>`).join("");
 };
@@ -1407,7 +1415,8 @@ const duration = ms => ms == null ? "-" : ms < 1000 ? ms + " ms" : ms < 60000 ? 
 const DATA_NAMES = { PERSON: "People", LOCATION: "Locations", COMPANY: "Companies", BIRTH_DATE: "Birth dates", HEALTH_DATA: "Health data", SECRET: "Secrets and passwords",
   EMAIL: "Emails", PHONE: "Phone numbers", FISCAL_CODE: "Fiscal codes", VAT_NUMBER: "VAT numbers", IBAN: "IBANs", CREDIT_CARD: "Payment cards",
   ID_CARD: "ID cards", PASSPORT: "Passports", DRIVER_LICENSE: "Driver licences", IP: "IP addresses", URL: "Web addresses", DATE: "Dates", CONFIDENTIAL: "Confidential terms" };
-const ENGINE_NAMES = { spacy: "spaCy", gliner: "GLiNER" };
+const ENGINE_NAMES = { spacy: "spaCy", gliner: "GLiNER", bardsai: "bards.ai", "bardsai-int8": "bards.ai int8" };
+const ENGINE_LONG_NAMES = { spacy: "spaCy Italian", gliner: "GLiNER2-PII", bardsai: "bards.ai EU PII", "bardsai-int8": "bards.ai EU PII int8" };
 const toolLabel = n => { const m = /^mcp__(.+?)__(.+)$/.exec(n); return m ? connectorName(m[1], m[2]) : TOOL_LABELS[n] ? `${TOOL_LABELS[n]} · ${n}` : n; };
 const tok = n => n ? Number(n).toLocaleString("en-GB") : "–";
 function drawRecap(r) {
