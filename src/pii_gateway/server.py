@@ -30,7 +30,7 @@ from fastapi import FastAPI, Request
 from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import FileResponse, JSONResponse, RedirectResponse, Response, StreamingResponse
 
-from . import claude_config, history
+from . import claude_config, history, plaintext
 from .detection import (INSTALL_COMMANDS, OPTIONAL_ENGINES, clear_cache, effective_engine, engine_installed, engine_state,
                         engine_timings, find_entities, optional, request_engine, thread_state)
 from .redaction import MaskCount, PLACEHOLDER_NOTE, acceptable, last_text, mask_request
@@ -608,6 +608,12 @@ async def api_step(number: int):
     """Full request and response of a step: before and after the gateway (empty if expired)."""
     p = await run_in_threadpool(history.step, number)
     return p if p is not None else JSONResponse({"error": "step not found"}, status_code=404)
+
+
+@app.get("/api/plaintext")
+async def api_plaintext(session: str):
+    """Values that reached Anthropic unmasked in this session, with the first step, tool and input."""
+    return await run_in_threadpool(plaintext.trace, session)
 
 
 @app.get("/api/detections")

@@ -179,6 +179,15 @@
   .badge.running { background:var(--mag); color:#fff; animation:pulse 1.4s infinite; }
   .badge.done { background:#dff3e6; color:#17703b; }
   .badge.error { background:#fbdcdc; color:#b3261e; }
+  .badge.clear { background:#fbdcdc; color:#b3261e; }
+  .plain-sec { border:1.5px solid #f0c4c0; background:#fff8f7; border-radius:11px; padding:10px 16px; margin:0 0 14px; }
+  .plain-sec summary { font-size:15px; font-weight:600; cursor:pointer; }
+  .plain-sec .note { margin:6px 0; }
+  .plain-sec table { font-size:13px; }
+  .plain-sec th { text-align:left; color:#6b7080; font-weight:500; padding:4px 8px; border-bottom:1px solid var(--border); }
+  .plain-sec td { padding:5px 8px; border-bottom:1px solid #f4dcd9; vertical-align:top; }
+  .plain-sec td.in { font-family:ui-monospace,Menlo,monospace; font-size:12px; word-break:break-all; max-width:340px; }
+  .finder .item .clear-mark { flex:none; background:#fbdcdc; color:#b3261e; border-radius:9px; padding:0 7px; font-size:11px; font-weight:600; }
   .badge.new { background:#fff1d6; color:#8a5a00; }
   @keyframes pulse { 50% { opacity:.55; } }
   .detail { min-width:0; }
@@ -430,6 +439,7 @@
       <div>
         <div class="detail" id="detail">
           <div class="recap" id="recap"></div>
+          <details class="plain-sec" id="plain" hidden></details>
           <div id="stepView">
             <div class="bar">
               <span class="seg-btn" id="selDirection"><button data-v="request" class="sel" id="btnOutbound" title="What goes from Claude Code to Anthropic">Outbound</button><button data-v="response" id="btnInbound" title="What comes back from Anthropic to Claude Code">Inbound</button></span>
@@ -1016,7 +1026,7 @@ function drawTree() {
   setHtml($("colTurns"), !selSession ? `<div class="empty">Choose a session</div>` : turns.length ? turns.map(t => `<div class="item ${t.id === selTurn ? "sel" : ""}" data-k="t" data-id="${t.id}"><small>${fTime(t.started_at)}</small><span class="t">${esc(readableQuestion(t.question))}</span>${t.status === "in_progress" ? statusBadge(t.status) : ""}</div>`).join("")
     : `<div class="empty">No questions</div>`);
   const ps = turn && turn.id === selTurn ? turn.steps : [];
-  setHtml($("colSteps"), !selTurn ? `<div class="empty">Choose a question</div>` : ps.length ? ps.map((p, i) => `<div class="item ${p.id === selStep ? "sel" : ""}" data-k="p" data-id="${p.id}"><span class="n">${i + 1}</span><span class="t">${describeOutbound(p.asks)} → ${describeInbound(p.answers)}</span><small>${fTime(p.ts)}</small></div>`).join("")
+  setHtml($("colSteps"), !selTurn ? `<div class="empty">Choose a question</div>` : ps.length ? ps.map((p, i) => `<div class="item ${p.id === selStep ? "sel" : ""}" data-k="p" data-id="${p.id}"><span class="n">${i + 1}</span><span class="t">${describeOutbound(p.asks)} → ${describeInbound(p.answers)}</span>${plainMark(p.id)}<small>${fTime(p.ts)}</small></div>`).join("")
     : `<div class="empty">No steps</div>`);
 }
 function drawTurn() {
@@ -1069,6 +1079,7 @@ async function reload() {
       drawTurn();
       drawTree();
       loadRecap();
+      loadPlain();
       await openStep(selStep);
     } while (redo);
   } finally { busy = false; }
@@ -1443,6 +1454,36 @@ function drawRecap(r) {
     <div class="sub">Folder <b>${esc(shortFolder(r.folder))}</b> &middot; from ${fTime(r.started_at)} to ${fTime(r.ended_at)}</div>
     <div class="line">${tSel ? `Question <b>${iSel + 1}</b> of ${r.n_turns}` : plur(r.n_turns, "question", "questions")} &middot; ${plur(numbers.n_tools, "tool called", "tools called")} &middot; ${plur(numbers.n_detections, "item hidden", "items hidden")} &middot; <b>${duration(numbers.time)}</b> of response &middot; <b>${duration(numbers.scan)}</b> of PII detection &middot; <b>${tok(numbers.tin)}</b> tokens in &middot; <b>${tok(numbers.tout)}</b> tokens out</div>
     ${tools || types ? `<div class="pill-row">${tools}${types}</div>` : ""}`);
+}
+// ---- "Sent in plain text": values that reached Anthropic unmasked (only what the current engine recognises)
+let plainData = null, plainOpen = false, plainOnlyTurn = true;
+const plainMark = id => plainData && plainData.by_step && plainData.by_step[id]
+  ? `<span class="clear-mark" title="${plainData.by_step[id]} value(s) went out in plain text for the first time in this step">${plainData.by_step[id]} in clear</span>` : "";
+function drawPlain() {
+  const el = $("plain");
+  if (!plainData || !selSession || !plainData.count) { el.hidden = true; return; }
+  const turnIds = new Set(turn && turn.id === selTurn ? [turn.id] : []);
+  const rows = plainData.items.filter(i => !plainOnlyTurn || !turnIds.size || turnIds.has(i.turn));
+  const input = i => i.tool ? `<b>${esc(toolLabel(i.tool))}</b> ${esc(i.tool_input)}` : `<span class="note">${esc(i.source)}</span>`;
+  const reason = { "type off": "Type switched off", "below threshold": "Score below threshold", "not masked": "Not masked" };
+  el.hidden = false;
+  el.open = plainOpen;
+  el.ontoggle = () => { plainOpen = el.open; };
+  setHtml(el, `<summary>Sent in plain text <span class="badge clear">${plainData.count}</span></summary>
+    <p class="note">These values left in clear text, so Anthropic's model saw them. Each one is listed at the <b>first step</b> where it went out. This list shows only what the current engine (${esc(plainData.engine)}) and settings recognise: a value it does not recognise may still have been sent.${plainData.expired_steps ? ` ${plainData.expired_steps} older step(s) have expired and were not checked.` : ""}</p>
+    <label class="note"><input type="checkbox" id="plainTurn" ${plainOnlyTurn ? "checked" : ""}> only the chosen question</label>
+    ${rows.length ? `<table><tr><th>Value</th><th>Type</th><th>Reason</th><th>First step</th><th>Tool and input</th><th>Repeated in the answer</th></tr>${rows.map(i =>
+      `<tr><td>${esc(i.value)}</td><td>${esc(DATA_NAMES[i.type] || (i.type === "ORGANIZATION" && DATA_NAMES.COMPANY) || i.type)}</td><td title="score ${i.score}">${reason[i.reason] || esc(i.reason)}</td><td><a href="#" data-pstep="${i.step}" data-pturn="${i.turn}">step ${i.step}</a></td><td class="in">${input(i)}</td><td>${i.repeated ? `<b>yes</b>${i.repeated_step !== i.step ? ` (step ${i.repeated_step})` : ""}` : "no"}</td></tr>`).join("")}</table>`
+      : `<div class="empty">Nothing in this question.</div>`}`);
+  const cb = $("plainTurn"); if (cb) cb.onchange = () => { plainOnlyTurn = cb.checked; drawPlain(); };
+}
+$("plain").addEventListener("click", e => {
+  const a = e.target.closest("a[data-pstep]"); if (!a) return;
+  e.preventDefault(); choose(undefined, Number(a.dataset.pturn), Number(a.dataset.pstep));
+});
+async function loadPlain() {
+  try { plainData = selSession ? await j("/api/plaintext?session=" + encodeURIComponent(selSession)) : null; } catch (e) { plainData = null; }
+  drawPlain(); drawTree();
 }
 async function loadRecap() { try { drawRecap(selSession ? await j("/api/session-summary?session=" + encodeURIComponent(selSession)) : null); } catch (e) {} }
 function drawList5() {
